@@ -83,7 +83,9 @@ Filters narrow what the user can already see: an agent who passes another agent'
 | 400 | `VALIDATION_FAILED`, with `details` listing `{ field, message }` |
 | 401 | `NOT_AUTHENTICATED`, `INVALID_CREDENTIALS` |
 | 403 | `ACTION_NOT_ALLOWED` |
-| 404 | `TICKET_NOT_FOUND`, `USER_NOT_FOUND` |
+| 404 | `TICKET_NOT_FOUND`, `USER_NOT_FOUND`, `ROUTE_NOT_FOUND` |
+| 413 | `PAYLOAD_TOO_LARGE` |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` |
 | 409 | `STATUS_TRANSITION_NOT_ALLOWED`, `TICKET_RESOLVED`, `TICKET_CHANGED_MEANWHILE`, `EMAIL_ALREADY_USED` |
 | 422 | `ASSIGNEE_IS_NOT_AGENT` |
 | 500 | `INTERNAL_ERROR`, without internal details |

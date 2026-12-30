@@ -2,7 +2,7 @@
 
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
-**Current stage:** 4, Tickets API
+**Current stage:** 5, Comments, activity and statistics API
 **Waiting for the user:** nothing
 
 | Stage | Status |
@@ -12,8 +12,8 @@ The lead agent updates this file after every stage. Write only what was actually
 | 1 Scaffold | Done |
 | 2 Contract, schema and seed | Done |
 | 3 Sign-in and users API | Done |
-| 4 Tickets API | In progress |
-| 5 Comments, activity and statistics API | Not started |
+| 4 Tickets API | Done |
+| 5 Comments, activity and statistics API | In progress |
 | 6 First screens | Not started |
 | Checkpoint 2 | Not started |
 | 7 Ticket page and forms | Not started |
@@ -32,6 +32,12 @@ Checks run and results:
 Problems found and fixed:
 Not verified:
 ```
+
+### Stage 4: Tickets API (2026-12-30)
+Done: ticket endpoints, transitions, permissions, activity in the same transaction, common error format for every error.
+Checks run and results: lint, typecheck, test, build, format check pass.
+Problems found and fixed: nginx answered large bodies with HTML; its limit is now left to the API.
+Not verified: E2E (not written yet). Seed does not yet follow A33.
 
 ### Stage 3: Sign-in and users API (2026-12-30)
 Done: login, logout, current user, guards, error filter, users; integration tests on a `_test` database. Folder `presenter` renamed to `presentation`.

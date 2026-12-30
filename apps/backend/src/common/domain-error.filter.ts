@@ -8,6 +8,11 @@ import {
 } from '@nestjs/common';
 import type { ApiErrorResponse, ErrorCode } from '@support-desk/shared';
 import { DomainError } from './domain/domain-error.js';
+import {
+  PayloadTooLargeError,
+  RouteNotFoundError,
+  UnsupportedMediaTypeError,
+} from './domain/request.errors.js';
 import { ValidationFailedError } from './domain/validation-failed.error.js';
 
 const HTTP_STATUS_BY_ERROR_CODE: Record<ErrorCode, HttpStatus> = {
@@ -22,6 +27,9 @@ const HTTP_STATUS_BY_ERROR_CODE: Record<ErrorCode, HttpStatus> = {
   TICKET_CHANGED_MEANWHILE: HttpStatus.CONFLICT,
   EMAIL_ALREADY_USED: HttpStatus.CONFLICT,
   ASSIGNEE_IS_NOT_AGENT: HttpStatus.UNPROCESSABLE_ENTITY,
+  ROUTE_NOT_FOUND: HttpStatus.NOT_FOUND,
+  PAYLOAD_TOO_LARGE: HttpStatus.PAYLOAD_TOO_LARGE,
+  UNSUPPORTED_MEDIA_TYPE: HttpStatus.UNSUPPORTED_MEDIA_TYPE,
   INTERNAL_ERROR: HttpStatus.INTERNAL_SERVER_ERROR,
 };
 
@@ -39,8 +47,8 @@ export class DomainErrorFilter implements ExceptionFilter {
 
     if (thrownError instanceof DomainError) {
       sendDomainError(response, thrownError);
-    } else if (thrownError instanceof HttpException) {
-      sendFrameworkError(response, thrownError);
+    } else if (thrownError instanceof HttpException && isClientError(thrownError.getStatus())) {
+      sendDomainError(response, toRequestError(thrownError.getStatus()));
     } else {
       this.logger.error(thrownError instanceof Error ? thrownError.stack : thrownError);
       const body: ApiErrorResponse = {
@@ -62,16 +70,17 @@ function sendDomainError(response: JsonResponse, error: DomainError): void {
   response.status(HTTP_STATUS_BY_ERROR_CODE[error.code]).json(body);
 }
 
-/** Errors that NestJS raises itself, before any of our code runs. */
-function sendFrameworkError(response: JsonResponse, error: HttpException): void {
-  // A 400 here means the body could not be read, for example broken JSON.
-  if (error.getStatus() === HttpStatus.BAD_REQUEST) {
-    sendDomainError(
-      response,
-      new ValidationFailedError([{ field: 'body', message: 'The request could not be read.' }]),
-    );
-    return;
-  }
-  // The contract has no code for the rest, such as an unknown route.
-  response.status(error.getStatus()).json(error.getResponse());
+function isClientError(httpStatus: number): boolean {
+  return httpStatus >= 400 && httpStatus < 500;
+}
+
+/** NestJS and Express refuse some requests themselves, before any of our code runs. */
+function toRequestError(httpStatus: number): DomainError {
+  if (httpStatus === HttpStatus.NOT_FOUND) return new RouteNotFoundError();
+  if (httpStatus === HttpStatus.PAYLOAD_TOO_LARGE) return new PayloadTooLargeError();
+  if (httpStatus === HttpStatus.UNSUPPORTED_MEDIA_TYPE) return new UnsupportedMediaTypeError();
+  // What is left could not be read at all, for example broken JSON or a broken address.
+  return new ValidationFailedError([
+    { field: 'request', message: 'The request could not be read.' },
+  ]);
 }

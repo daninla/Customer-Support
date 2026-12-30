@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { emailSchema } from './email.js';
+import { textSchema } from './text.js';
 import { userRoleSchema } from './user-role.js';
 
 export const MAXIMUM_PERSON_NAME_LENGTH = 100;
@@ -7,7 +8,7 @@ export const MINIMUM_PASSWORD_LENGTH = 8;
 /** bcrypt ignores everything after this many bytes. */
 export const MAXIMUM_PASSWORD_LENGTH_IN_BYTES = 72;
 
-export const personNameSchema = z.string().trim().min(1).max(MAXIMUM_PERSON_NAME_LENGTH);
+export const personNameSchema = textSchema.trim().min(1).max(MAXIMUM_PERSON_NAME_LENGTH);
 
 export function isWithinPasswordByteLimit(password: string): boolean {
   return new TextEncoder().encode(password).length <= MAXIMUM_PASSWORD_LENGTH_IN_BYTES;
