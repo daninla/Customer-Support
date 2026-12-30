@@ -85,7 +85,7 @@ interface SupportDeskApiOptions {
   comments?: CommentResponse[];
   activity?: ActivityEntryResponse[];
   /** Replaces the default reply of any call; return nothing to keep the default. */
-  override?: (call: FakeApiCall) => FakeApiReply | undefined;
+  override?: (call: FakeApiCall) => FakeApiReply | Promise<FakeApiReply> | undefined;
 }
 
 export function fakeSupportDeskApi({

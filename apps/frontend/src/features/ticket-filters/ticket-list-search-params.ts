@@ -11,13 +11,17 @@ import type { TicketListFilters } from '@/services/ticket.service';
 /** An agent's two tabs on the tickets page. Admins have none. */
 export type TicketOwnerTab = 'mine' | 'all';
 
-/** What the address of the tickets page remembers. The API knows nothing about tabs. */
+export type TicketListView = 'table' | 'board';
+
+/** What the address of the tickets page remembers. The API knows nothing about tabs or views. */
 export interface TicketListUrlState extends TicketListFilters {
   tab: TicketOwnerTab;
+  view: TicketListView;
 }
 
 export const DEFAULT_TICKET_LIST_URL_STATE: TicketListUrlState = {
   tab: 'mine',
+  view: 'table',
   status: [],
   search: '',
   sortBy: 'createdAt',
@@ -28,6 +32,7 @@ export const DEFAULT_TICKET_LIST_URL_STATE: TicketListUrlState = {
 // Every field falls back on its own, so one broken value in a link does not lose the others.
 const searchParamsSchema = z.object({
   tab: z.enum(['mine', 'all']).catch('mine'),
+  view: z.enum(['table', 'board']).catch('table'),
   status: z
     .string()
     .transform((statuses) =>

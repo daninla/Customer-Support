@@ -9,12 +9,12 @@ import {
   type TicketListUrlState,
 } from './ticket-list-search-params';
 
-/** The list's tab, filters, sorting and page. The URL is the only place they are stored. */
+/** The list's tab, view, filters, sorting and page. The URL is the only place they are stored. */
 export function useTicketListFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: currentUser } = useCurrentUser();
   const urlState = readTicketListUrlState(searchParams);
-  const { tab: ownerTab, ...filtersInUrl } = urlState;
+  const { tab: ownerTab, view, ...filtersInUrl } = urlState;
 
   // For an agent the tab, not the address, decides whose tickets are listed.
   const hasOwnerTabs = currentUser?.role === 'SUPPORT_AGENT';
@@ -38,16 +38,23 @@ export function useTicketListFilters() {
   };
 
   const clearFilters = () => {
-    const { tab, sortBy, sortDirection } = urlState;
+    const { tab, view, sortBy, sortDirection } = urlState;
     // The marker tells the search box to drop text that is still waiting to be applied.
     setSearchParams(
-      writeTicketListUrlState({ ...DEFAULT_TICKET_LIST_URL_STATE, tab, sortBy, sortDirection }),
+      writeTicketListUrlState({
+        ...DEFAULT_TICKET_LIST_URL_STATE,
+        tab,
+        view,
+        sortBy,
+        sortDirection,
+      }),
       { state: { areFiltersCleared: true } },
     );
   };
 
   const hasActiveFilters =
-    filters.status.length > 0 ||
+    // The board has a column per status, so it ignores the status filter.
+    (view === 'table' && filters.status.length > 0) ||
     Boolean(filters.priority) ||
     Boolean(filtersInUrl.assigneeId && !hasOwnerTabs) ||
     filters.search.trim() !== '';
@@ -56,6 +63,7 @@ export function useTicketListFilters() {
     filters,
     hasOwnerTabs,
     ownerTab,
+    view,
     hasActiveFilters,
     changeFilters,
     sortByColumn,

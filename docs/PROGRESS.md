@@ -2,7 +2,7 @@
 
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
-**Current stage:** 8, Kanban board
+**Current stage:** 9, Dashboard and team
 **Waiting for the user:** nothing
 
 | Stage | Status |
@@ -17,8 +17,8 @@ The lead agent updates this file after every stage. Write only what was actually
 | 6 First screens | Done |
 | Checkpoint 2 | Approved |
 | 7 Ticket page and forms | Done |
-| 8 Kanban board | In progress |
-| 9 Dashboard and team | Not started |
+| 8 Kanban board | Done |
+| 9 Dashboard and team | In progress |
 | 10 E2E and final review | Not started |
 
 ## Log
@@ -32,6 +32,12 @@ Checks run and results:
 Problems found and fixed:
 Not verified:
 ```
+
+### Stage 8: Kanban board (2026-12-30)
+Done: table/board switch, columns with "Show more", drag by mouse, touch and keyboard, status menu, rollback with a message.
+Checks run and results: lint, typecheck, test, build, format check pass; headless Chrome drags at 375 and 1440 in both themes.
+Problems found and fixed: one headless run hung, cause unknown.
+Not verified: 768 px, real phones, other browsers, screen readers.
 
 ### Stage 7: Ticket page and forms, plus A39 (2026-12-30)
 Done: agents read all tickets and change only their own, with "My tickets" and "All tickets" tabs; ticket, create and edit pages; comments, history, delete.

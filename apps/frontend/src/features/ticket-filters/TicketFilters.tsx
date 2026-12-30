@@ -20,7 +20,7 @@ const PRIORITY_OPTIONS = [
 ];
 
 export function TicketFilters() {
-  const { filters, hasActiveFilters, changeFilters, clearFilters } = useTicketListFilters();
+  const { filters, view, hasActiveFilters, changeFilters, clearFilters } = useTicketListFilters();
   const { data: currentUser } = useCurrentUser();
 
   return (
@@ -29,10 +29,12 @@ export function TicketFilters() {
         appliedSearch={filters.search}
         onSearch={(search) => changeFilters({ search }, { shouldReplaceHistoryEntry: true })}
       />
-      <StatusFilter
-        selectedStatuses={filters.status}
-        onChange={(status) => changeFilters({ status })}
-      />
+      {view === 'table' && (
+        <StatusFilter
+          selectedStatuses={filters.status}
+          onChange={(status) => changeFilters({ status })}
+        />
+      )}
       <FilterSelect
         label="Priority"
         value={filters.priority ?? ANY_PRIORITY}

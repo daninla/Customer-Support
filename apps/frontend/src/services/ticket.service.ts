@@ -1,8 +1,10 @@
 import {
   keepPreviousData,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
+  type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query';
 import {
@@ -33,10 +35,15 @@ export interface TicketListFilters {
   page: number;
 }
 
+/** Every column of the board has its own status and pages. */
+export type BoardFilters = Omit<TicketListFilters, 'status' | 'page'>;
+
 export const ticketKeys = {
   all: ['tickets'] as const,
   lists: () => [...ticketKeys.all, 'list'] as const,
   list: (filters: TicketListFilters) => [...ticketKeys.lists(), filters] as const,
+  // Under `lists`, so that whatever refreshes the lists refreshes the board too.
+  boardColumn: (status: TicketStatus) => [...ticketKeys.lists(), 'board', status] as const,
   detail: (ticketId: string) => [...ticketKeys.all, 'detail', ticketId] as const,
 };
 
@@ -159,4 +166,120 @@ export function useDeleteTicket(ticketId: string) {
   };
 
   return { ...deletion, forgetDeletedTicket };
+}
+
+export function useBoardColumn(status: TicketStatus, listFilters: BoardFilters) {
+  // Picked one by one: the table's page and status filter must not become part of the key.
+  const { priority, assigneeId, search, sortBy, sortDirection } = listFilters;
+  const filters = { priority, assigneeId, search, sortBy, sortDirection };
+
+  return useInfiniteQuery({
+    queryKey: [...ticketKeys.boardColumn(status), filters],
+    queryFn: ({ pageParam, signal }) =>
+      request<TicketPageResponse>({
+        url: '/tickets',
+        params: toQueryParameters({ ...filters, status: [status], page: pageParam }),
+        signal,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: ({ page, totalPages }) => (page < totalPages ? page + 1 : undefined),
+    placeholderData: keepPreviousData,
+  });
+}
+
+type BoardColumnPages = InfiniteData<TicketPageResponse, number>;
+
+function changeBoardColumn(
+  queryClient: QueryClient,
+  status: TicketStatus,
+  change: (pages: TicketPageResponse[]) => TicketPageResponse[],
+  { isOnScreenOnly = false } = {},
+) {
+  queryClient.setQueriesData<BoardColumnPages>(
+    { queryKey: ticketKeys.boardColumn(status), type: isOnScreenOnly ? 'active' : 'all' },
+    (column) => column && { ...column, pages: change(column.pages) },
+  );
+}
+
+function removeFromColumn(queryClient: QueryClient, status: TicketStatus, ticketId: string) {
+  changeBoardColumn(queryClient, status, (pages) => {
+    const isInColumn = pages.some((page) => page.items.some((ticket) => ticket.id === ticketId));
+    if (!isInColumn) return pages;
+    return pages.map((page) => ({
+      ...page,
+      items: page.items.filter((ticket) => ticket.id !== ticketId),
+      totalItems: page.totalItems - 1,
+    }));
+  });
+}
+
+function addToTopOfColumn(queryClient: QueryClient, ticket: TicketResponse) {
+  changeBoardColumn(
+    queryClient,
+    ticket.status,
+    (pages) =>
+      pages.map((page, pageIndex) => ({
+        ...page,
+        items: pageIndex === 0 ? [ticket, ...page.items] : page.items,
+        totalItems: page.totalItems + 1,
+      })),
+    // Columns cached for other filters may not match the ticket; they are reloaded instead.
+    { isOnScreenOnly: true },
+  );
+}
+
+export interface TicketMove {
+  ticket: TicketResponse;
+  newStatus: TicketStatus;
+}
+
+const MOVE_TICKET_MUTATION_KEY = ['move-ticket'];
+
+/** A status change on the board: the card moves at once and comes back if the change fails. */
+export function useMoveTicket() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: MOVE_TICKET_MUTATION_KEY,
+    mutationFn: ({ ticket, newStatus }: TicketMove) =>
+      request<TicketResponse>({
+        method: 'PATCH',
+        url: `${ticketUrl(ticket.id)}/status`,
+        data: { status: newStatus, expectedCurrentStatus: ticket.status },
+      }),
+    onMutate: async ({ ticket, newStatus }) => {
+      // An answer that is already on its way would put the card back where it was.
+      await Promise.all(
+        [ticket.status, newStatus].map((status) =>
+          queryClient.cancelQueries({ queryKey: ticketKeys.boardColumn(status) }),
+        ),
+      );
+      removeFromColumn(queryClient, ticket.status, ticket.id);
+      // What may follow the new status is for the server to say.
+      addToTopOfColumn(queryClient, { ...ticket, status: newStatus, allowedNextStatuses: [] });
+    },
+    onSuccess: (movedTicket) => {
+      removeFromColumn(queryClient, movedTicket.status, movedTicket.id);
+      addToTopOfColumn(queryClient, movedTicket);
+      queryClient.setQueryData(ticketKeys.detail(movedTicket.id), movedTicket);
+    },
+    // Only this card goes back: another card may be on its way at the same time.
+    onError: (failure, { ticket, newStatus }) => {
+      // Somebody else may have been faster, and then the refusal says where the card belongs.
+      const currentTicket = failure instanceof ApiError ? failure.currentTicket : undefined;
+      removeFromColumn(queryClient, newStatus, ticket.id);
+      addToTopOfColumn(queryClient, currentTicket ?? ticket);
+      if (currentTicket) queryClient.setQueryData(ticketKeys.detail(ticket.id), currentTicket);
+    },
+    onSettled: (_movedTicket, _failure, { ticket }) => {
+      // Reloading the columns now would undo a move that the server has not answered yet.
+      const isLastPendingMove =
+        queryClient.isMutating({ mutationKey: MOVE_TICKET_MUTATION_KEY }) === 1;
+      if (isLastPendingMove) void refreshTicketAndRelatedData(queryClient, ticket.id);
+      else {
+        void queryClient.invalidateQueries({ queryKey: ticketKeys.detail(ticket.id) });
+        void queryClient.invalidateQueries({ queryKey: activityKeys.ofTicket(ticket.id) });
+      }
+    },
+  });
 }
