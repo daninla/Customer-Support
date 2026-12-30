@@ -1,13 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from './testing/render-app';
-import {
-  agent,
-  apiError,
-  buildTicket,
-  fakeSupportDeskApi,
-  ticketPage,
-} from './testing/support-desk-api';
+import { agent, apiError, fakeSupportDeskApi } from './testing/support-desk-api';
 
 describe('signing in', () => {
   it('sends a signed-out visitor to sign-in and then back to the requested address', async () => {
@@ -34,7 +28,7 @@ describe('signing in', () => {
       within(demoAccounts).getByRole('button', { name: /Sign in as Maksym Bondar/ }),
     );
 
-    expect(await screen.findByRole('link', { name: 'Cannot export invoices' })).toBeDefined();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeDefined();
     expect(calls.find((call) => call.path === '/auth/login')?.body).toEqual({
       email: agent.email,
       password: 'DemoAgent123!',
@@ -109,18 +103,23 @@ describe('signing in', () => {
   it('gives the next user neither the data nor the address of the previous one', async () => {
     let isSecondSession = false;
     fakeSupportDeskApi({
-      tickets: () => (isSecondSession ? new Promise(() => {}) : ticketPage([buildTicket()])),
+      override: (call) =>
+        isSecondSession && call.path === '/stats/summary' ? new Promise(() => {}) : undefined,
     });
-    const { user, currentSearchParams } = renderApp('/tickets?priority=HIGH');
+    const { user, router, currentSearchParams } = renderApp('/tickets?priority=HIGH');
     await screen.findByRole('link', { name: 'Cannot export invoices' });
+    await user.click(screen.getByRole('link', { name: 'Dashboard' }));
+    await screen.findByRole('link', { name: /Unassigned/ });
+    await user.click(screen.getByRole('link', { name: 'Tickets' }));
 
     await user.click(screen.getByRole('button', { name: /Account menu/ }));
     await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
     isSecondSession = true;
     await user.click(await screen.findByRole('button', { name: /Sign in as Maksym Bondar/ }));
 
-    expect(await screen.findByRole('status', { name: 'Loading tickets' })).toBeDefined();
-    expect(screen.queryByRole('link', { name: 'Cannot export invoices' })).toBeNull();
+    expect(await screen.findByRole('status', { name: 'Loading ticket numbers' })).toBeDefined();
+    expect(screen.queryByRole('link', { name: /Unassigned/ })).toBeNull();
+    expect(router.state.location.pathname).toBe('/');
     expect(currentSearchParams()).toEqual({});
   });
 });

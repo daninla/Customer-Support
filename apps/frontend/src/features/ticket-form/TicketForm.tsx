@@ -17,8 +17,8 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/shared/ui/field';
 import { Input } from '@/shared/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Textarea } from '@/shared/ui/textarea';
+import { UnsavedChangesWarning } from '@/shared/ui/UnsavedChangesWarning';
 import { describeInvalidTicketField } from './describe-invalid-ticket-field';
-import { UnsavedChangesWarning } from './UnsavedChangesWarning';
 
 const FIELD_NAMES = [
   'title',

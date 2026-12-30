@@ -1,23 +1,35 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from './testing/render-app';
-import { fakeSupportDeskApi } from './testing/support-desk-api';
+import { agent, fakeSupportDeskApi } from './testing/support-desk-api';
 
 const findTicketLink = () => screen.findByRole('link', { name: 'Cannot export invoices' });
 
 describe('layout', () => {
-  it('names the page and offers only screens that exist', async () => {
+  it('starts on the dashboard and offers an admin every screen', async () => {
     fakeSupportDeskApi();
     renderApp('/');
-    await findTicketLink();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Tickets' })).toBeDefined();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeDefined();
     const navigation = screen.getByRole('navigation', { name: 'Main' });
     expect(
       within(navigation)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Tickets']);
+    ).toEqual(['Dashboard', 'Tickets', 'Team']);
+  });
+
+  it('does not offer an agent the team page', async () => {
+    fakeSupportDeskApi({ signedInUser: agent });
+    renderApp('/tickets');
+    await findTicketLink();
+
+    const navigation = screen.getByRole('navigation', { name: 'Main' });
+    expect(
+      within(navigation)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Dashboard', 'Tickets']);
   });
 
   it('switches to the dark theme and remembers it', async () => {

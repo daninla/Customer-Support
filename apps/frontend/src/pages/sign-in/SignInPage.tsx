@@ -17,7 +17,7 @@ export function SignInPage() {
     const returnState = returnStateSchema.safeParse(location.state).data;
     const isSamePersonAsBefore =
       !returnState?.previousUserId || returnState.previousUserId === currentUser.id;
-    return <Navigate to={(isSamePersonAsBefore && returnState?.returnTo) || '/tickets'} replace />;
+    return <Navigate to={(isSamePersonAsBefore && returnState?.returnTo) || '/'} replace />;
   }
 
   return (

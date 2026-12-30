@@ -5,7 +5,7 @@ import { AddCommentForm } from '@/features/add-comment/AddCommentForm';
 import { ReopenTicketButton } from '@/features/change-ticket-status/ReopenTicketButton';
 import { useTicketComments } from '@/services/comment.service';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
-import { LoadedSection } from './LoadedSection';
+import { LoadedSection } from '@/shared/ui/LoadedSection';
 
 export function TicketComments({ ticket }: { ticket: TicketResponse }) {
   const comments = useTicketComments(ticket.id);

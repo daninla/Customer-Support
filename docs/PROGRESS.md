@@ -2,7 +2,7 @@
 
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
-**Current stage:** 9, Dashboard and team
+**Current stage:** 10, E2E and final review
 **Waiting for the user:** nothing
 
 | Stage | Status |
@@ -18,8 +18,8 @@ The lead agent updates this file after every stage. Write only what was actually
 | Checkpoint 2 | Approved |
 | 7 Ticket page and forms | Done |
 | 8 Kanban board | Done |
-| 9 Dashboard and team | In progress |
-| 10 E2E and final review | Not started |
+| 9 Dashboard and team | Done |
+| 10 E2E and final review | In progress |
 
 ## Log
 
@@ -32,6 +32,11 @@ Checks run and results:
 Problems found and fixed:
 Not verified:
 ```
+
+### Stage 9: Dashboard and team (2026-12-30)
+Done: dashboard as the start page, Admin-only team page with the create-user form.
+Checks run and results: lint, typecheck, test, build, format check pass; numbers matched SQL for the admin and one agent; screenshots at 375, 768, 1440 in both themes.
+Not verified: real devices, other browsers, screen readers.
 
 ### Stage 8: Kanban board (2026-12-30)
 Done: table/board switch, columns with "Show more", drag by mouse, touch and keyboard, status menu, rollback with a message.

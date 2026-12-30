@@ -23,6 +23,7 @@ import { ApiError } from '@/shared/api/api-error';
 import { activityKeys } from './activity.service';
 import { request } from './api.service';
 import { commentKeys } from './comment.service';
+import { statsKeys } from './stats.service';
 
 export interface TicketListFilters {
   status: TicketStatus[];
@@ -81,8 +82,20 @@ export function useTicket(ticketId: string) {
 /** Everything that may show this ticket is out of date after any attempt to change it. */
 export function refreshTicketAndRelatedData(queryClient: QueryClient, ticketId: string) {
   return Promise.all(
-    [ticketKeys.lists(), ticketKeys.detail(ticketId), activityKeys.ofTicket(ticketId)].map(
-      (queryKey) => queryClient.invalidateQueries({ queryKey }),
+    [
+      ticketKeys.lists(),
+      ticketKeys.detail(ticketId),
+      activityKeys.ofTicket(ticketId),
+      statsKeys.all,
+    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+  );
+}
+
+/** Creating or deleting a ticket changes which tickets exist, so lists and counts with them. */
+function refreshListsAndStatistics(queryClient: QueryClient) {
+  return Promise.all(
+    [ticketKeys.lists(), statsKeys.all].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
     ),
   );
 }
@@ -115,7 +128,7 @@ export function useCreateTicket() {
       request<TicketResponse>({ method: 'POST', url: '/tickets', data: newTicket }),
     onSuccess: (createdTicket) => {
       queryClient.setQueryData(ticketKeys.detail(createdTicket.id), createdTicket);
-      return queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
+      return refreshListsAndStatistics(queryClient);
     },
   });
 }
@@ -150,7 +163,7 @@ export function useDeleteTicket(ticketId: string) {
   const queryClient = useQueryClient();
   const deletion = useMutation({
     mutationFn: () => request<void>({ method: 'DELETE', url: ticketUrl(ticketId) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ticketKeys.lists() }),
+    onSuccess: () => refreshListsAndStatistics(queryClient),
     onError: () => refreshTicketAndRelatedData(queryClient, ticketId),
   });
 

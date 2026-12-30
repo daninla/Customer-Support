@@ -1,7 +1,12 @@
 import type {
   ActivityEntryResponse,
+  AgentWorkloadListResponse,
   CommentResponse,
   CurrentUserResponse,
+  RecentActivityEntryResponse,
+  StatsSummaryResponse,
+  TicketDistributionResponse,
+  TicketTrendResponse,
   TicketResponse,
 } from '@support-desk/shared';
 import { installFakeApi, type FakeApiCall, type FakeApiReply } from '@/services/fake-api';
@@ -65,6 +70,46 @@ export function buildActivityEntry(
   };
 }
 
+export const adminSummary: StatsSummaryResponse = {
+  role: 'ADMIN',
+  totalCount: 60,
+  openCount: 21,
+  inProgressCount: 17,
+  resolvedCount: 12,
+  unassignedCount: 7,
+};
+
+export const agentSummary: StatsSummaryResponse = {
+  role: 'SUPPORT_AGENT',
+  totalCount: 30,
+  openCount: 11,
+  inProgressCount: 8,
+  resolvedCount: 6,
+  assignedToMeCount: 19,
+};
+
+export const trend: TicketTrendResponse = [
+  { date: '2026-12-28', createdCount: 3, resolvedCount: 1 },
+  { date: '2026-12-29', createdCount: 0, resolvedCount: 0 },
+  { date: '2026-12-30', createdCount: 2, resolvedCount: 4 },
+];
+
+export const distribution: TicketDistributionResponse = {
+  byStatus: { OPEN: 21, IN_PROGRESS: 17, RESOLVED: 12, CLOSED: 10 },
+  byPriority: { LOW: 14, MEDIUM: 25, HIGH: 15, URGENT: 6 },
+};
+
+export const recentActivity: RecentActivityEntryResponse[] = [
+  {
+    ...buildActivityEntry({ type: 'STATUS_CHANGED', previousValue: 'OPEN', newValue: 'RESOLVED' }),
+    ticket: { id: '20000000-0000-4000-8000-000000000001', number: 1024, title: 'Export fails' },
+  },
+];
+
+export const workload: AgentWorkloadListResponse = [
+  { agent: { id: agent.id, name: agent.name, email: agent.email }, activeTicketCount: 19 },
+];
+
 export function ticketPage(
   items: TicketResponse[],
   { page = 1, totalItems = items.length, totalPages = Math.ceil(totalItems / 20) } = {},
@@ -115,6 +160,16 @@ export function fakeSupportDeskApi({
       case 'POST /auth/logout':
         sessionUser = null;
         return { status: 204 };
+      case 'GET /stats/summary':
+        return { status: 200, body: sessionUser?.role === 'ADMIN' ? adminSummary : agentSummary };
+      case 'GET /stats/ticket-trend':
+        return { status: 200, body: trend };
+      case 'GET /stats/distribution':
+        return { status: 200, body: distribution };
+      case 'GET /stats/recent-activity':
+        return { status: 200, body: recentActivity };
+      case 'GET /stats/agent-workload':
+        return { status: 200, body: workload };
       case 'GET /users':
         return { status: 200, body: [agent] };
       case 'GET /tickets':

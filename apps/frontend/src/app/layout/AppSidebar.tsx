@@ -1,5 +1,6 @@
-import { LifeBuoyIcon, TicketIcon } from 'lucide-react';
+import { LayoutDashboardIcon, LifeBuoyIcon, TicketIcon, UsersIcon } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
+import { useCurrentUser } from '@/services/auth.service';
 import {
   Sidebar,
   SidebarContent,
@@ -11,12 +12,17 @@ import {
   useSidebar,
 } from '@/shared/ui/sidebar';
 
-// Dashboard and Team join this list together with their pages.
-const NAVIGATION_ENTRIES = [{ to: '/tickets', label: 'Tickets', Icon: TicketIcon }];
+const EVERYONES_ENTRIES = [
+  { to: '/', label: 'Dashboard', Icon: LayoutDashboardIcon },
+  { to: '/tickets', label: 'Tickets', Icon: TicketIcon },
+];
+const ADMIN_ENTRIES = [...EVERYONES_ENTRIES, { to: '/team', label: 'Team', Icon: UsersIcon }];
 
 export function AppSidebar() {
   const { pathname } = useLocation();
   const { setOpenMobile: setIsPhoneMenuOpen } = useSidebar();
+  const { data: currentUser } = useCurrentUser();
+  const navigationEntries = currentUser?.role === 'ADMIN' ? ADMIN_ENTRIES : EVERYONES_ENTRIES;
 
   return (
     <Sidebar collapsible="icon">
@@ -30,12 +36,13 @@ export function AppSidebar() {
         <nav aria-label="Main">
           <SidebarGroup>
             <SidebarMenu>
-              {NAVIGATION_ENTRIES.map(({ to, label, Icon }) => (
+              {navigationEntries.map(({ to, label, Icon }) => (
                 <SidebarMenuItem key={to}>
                   <SidebarMenuButton
                     asChild
                     tooltip={label}
-                    isActive={pathname.startsWith(to)}
+                    // Every address starts with "/", so the dashboard is active on its own address only.
+                    isActive={to === '/' ? pathname === to : pathname.startsWith(to)}
                     className="data-active:bg-primary data-active:text-primary-foreground data-active:focus-visible:ring-foreground"
                   >
                     <NavLink to={to} onClick={() => setIsPhoneMenuOpen(false)}>
