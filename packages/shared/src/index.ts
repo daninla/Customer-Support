@@ -3,6 +3,7 @@ export * from './api-error.js';
 export * from './auth.js';
 export * from './comment.js';
 export * from './email.js';
+export * from './id.js';
 export * from './stats.js';
 export * from './ticket.js';
 export * from './user-role.js';

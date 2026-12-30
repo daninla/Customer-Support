@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { emailSchema } from './email.js';
+import { idSchema } from './id.js';
 import { textSchema } from './text.js';
 import { personNameSchema, userReferenceSchema } from './user.js';
 
@@ -41,7 +42,7 @@ export const ticketPageSchema = z.object({
   totalPages: z.number().int(),
 });
 
-export const ticketIdParamsSchema = z.object({ ticketId: z.uuid() });
+export const ticketIdParamsSchema = z.object({ ticketId: idSchema });
 
 // No defaults here: a default would silently overwrite a field that a PATCH leaves out.
 const editableTicketFieldsSchema = z.object({
@@ -54,7 +55,7 @@ const editableTicketFieldsSchema = z.object({
 
 export const createTicketRequestSchema = editableTicketFieldsSchema.extend({
   priority: ticketPrioritySchema.default('MEDIUM'),
-  assigneeId: z.uuid().optional(),
+  assigneeId: idSchema.optional(),
 });
 
 export const updateTicketRequestSchema = editableTicketFieldsSchema
@@ -67,7 +68,7 @@ export const changeTicketStatusRequestSchema = z.object({
   expectedCurrentStatus: ticketStatusSchema,
 });
 
-export const assignTicketRequestSchema = z.object({ assigneeId: z.uuid().nullable() });
+export const assignTicketRequestSchema = z.object({ assigneeId: idSchema.nullable() });
 
 export const ticketSortFieldSchema = z.enum([
   'createdAt',
@@ -87,7 +88,7 @@ const commaSeparatedStatusesSchema = z
 export const listTicketsQuerySchema = z.object({
   status: commaSeparatedStatusesSchema.optional(),
   priority: ticketPrioritySchema.optional(),
-  assigneeId: z.union([z.literal('unassigned'), z.uuid()]).optional(),
+  assigneeId: z.union([z.literal('unassigned'), idSchema]).optional(),
   search: textSchema
     .trim()
     .max(MAXIMUM_SEARCH_LENGTH)

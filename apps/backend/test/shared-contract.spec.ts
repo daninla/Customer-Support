@@ -1,10 +1,13 @@
 import {
+  assignTicketRequestSchema,
   changeTicketStatusRequestSchema,
   createTicketRequestSchema,
   listTicketsQuerySchema,
   loginRequestSchema,
   newPasswordSchema,
+  ticketIdParamsSchema,
   updateTicketRequestSchema,
+  userIdParamsSchema,
 } from '@support-desk/shared';
 import { describe, expect, it } from 'vitest';
 
@@ -16,6 +19,24 @@ describe('API contract', () => {
     });
 
     expect(credentials.email).toBe('admin@example.com');
+  });
+
+  it('lower-cases the ids of a request, so that they compare equal to stored ids', () => {
+    const storedId = '3f0c9a52-7b1e-4c8d-9a6f-2d5e8b4c1a70';
+    const upperCaseId = storedId.toUpperCase();
+    const newTicket = {
+      title: 'Title',
+      description: 'Description',
+      customerName: 'Customer',
+      customerEmail: 'customer@example.com',
+      assigneeId: upperCaseId,
+    };
+
+    expect(createTicketRequestSchema.parse(newTicket).assigneeId).toBe(storedId);
+    expect(assignTicketRequestSchema.parse({ assigneeId: upperCaseId }).assigneeId).toBe(storedId);
+    expect(listTicketsQuerySchema.parse({ assigneeId: upperCaseId }).assigneeId).toBe(storedId);
+    expect(ticketIdParamsSchema.parse({ ticketId: upperCaseId }).ticketId).toBe(storedId);
+    expect(userIdParamsSchema.parse({ userId: upperCaseId }).userId).toBe(storedId);
   });
 
   it('limits passwords to 72 bytes, not 72 characters', () => {

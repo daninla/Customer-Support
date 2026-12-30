@@ -1,6 +1,6 @@
 # API
 
-Base path `/api`, JSON. Every endpoint except `POST /auth/login` and `POST /auth/logout` requires the session cookie. The Zod schemas in `packages/shared` are the source of truth for shapes and limits.
+Base path `/api`, JSON. Every endpoint except `POST /auth/login` and `POST /auth/logout` requires the session cookie. The Zod schemas in `packages/shared` are the source of truth for shapes and limits. Unknown fields are ignored.
 
 ## Endpoints
 

@@ -1,8 +1,17 @@
 import { z } from 'zod';
 
+// Anyone can read this value in the repository, so tokens signed with it could be forged.
+const EXAMPLE_JWT_SECRET = 'replace-me-with-a-random-secret-of-32-characters';
+
 const environmentSchema = z.object({
   DATABASE_URL: z.url(),
-  JWT_SECRET: z.string().min(32),
+  JWT_SECRET: z
+    .string()
+    .min(32)
+    .refine(
+      (secret) => secret !== EXAMPLE_JWT_SECRET,
+      'Replace the example value with a random secret.',
+    ),
   PORT: z.coerce.number().int().positive().default(3000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 });

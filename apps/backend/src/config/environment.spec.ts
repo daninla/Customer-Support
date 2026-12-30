@@ -14,4 +14,12 @@ describe('readEnvironment', () => {
   it('rejects a short JWT secret', () => {
     expect(() => readEnvironment({ ...completeVariables, JWT_SECRET: 'short' })).toThrow();
   });
+
+  it('rejects the JWT secret placeholder of .env.example', () => {
+    const placeholderSecret = 'replace-me-with-a-random-secret-of-32-characters';
+
+    expect(() =>
+      readEnvironment({ ...completeVariables, JWT_SECRET: placeholderSecret }),
+    ).toThrow();
+  });
 });

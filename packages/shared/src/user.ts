@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { emailSchema } from './email.js';
+import { idSchema } from './id.js';
 import { textSchema } from './text.js';
 import { userRoleSchema } from './user-role.js';
 
@@ -37,7 +38,7 @@ export const userListSchema = z.array(userSchema);
 
 export const listUsersQuerySchema = z.object({ role: userRoleSchema.optional() });
 
-export const userIdParamsSchema = z.object({ userId: z.uuid() });
+export const userIdParamsSchema = z.object({ userId: idSchema });
 
 export const createUserRequestSchema = z.object({
   name: personNameSchema,

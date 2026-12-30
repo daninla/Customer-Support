@@ -2,7 +2,7 @@
 
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
-**Current stage:** 5, Comments, activity and statistics API
+**Current stage:** 6, First screens
 **Waiting for the user:** nothing
 
 | Stage | Status |
@@ -13,8 +13,8 @@ The lead agent updates this file after every stage. Write only what was actually
 | 2 Contract, schema and seed | Done |
 | 3 Sign-in and users API | Done |
 | 4 Tickets API | Done |
-| 5 Comments, activity and statistics API | Done, review running |
-| 6 First screens | Not started |
+| 5 Comments, activity and statistics API | Done, reviewed |
+| 6 First screens | In progress |
 | Checkpoint 2 | Not started |
 | 7 Ticket page and forms | Not started |
 | 8 Kanban board | Not started |
@@ -32,6 +32,11 @@ Checks run and results:
 Problems found and fixed:
 Not verified:
 ```
+
+### Review after stage 5 (2026-12-30)
+Done: `test-reviewer` found no critical, high or medium defects; two low ones and three test gaps fixed test-first.
+Checks run and results: lint, typecheck, test, build, format check pass.
+Not verified: E2E.
 
 ### Stage 5: Comments, activity and statistics API (2026-12-30)
 Done: comments, activity and statistics endpoints; seed bumps `updatedAt` for comments.

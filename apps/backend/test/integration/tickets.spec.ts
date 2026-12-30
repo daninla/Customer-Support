@@ -118,6 +118,12 @@ describe('tickets', () => {
       expect(ticket.permissions).toMatchObject({ canAssign: false, canDelete: false });
     });
 
+    it('accepts an agent naming themselves with an upper-case id', async () => {
+      const ticket = await createTicket({ assigneeId: agentId.toUpperCase() }, agentCookie);
+
+      expect(ticket.assignee?.id).toBe(agentId);
+    });
+
     it.each([
       ['an agent choosing somebody else', () => otherAgentId, 'agent', 403, 'ACTION_NOT_ALLOWED'],
       ['an Admin as assignee', () => adminId, 'admin', 422, 'ASSIGNEE_IS_NOT_AGENT'],
@@ -179,6 +185,21 @@ describe('tickets', () => {
           actorId: adminId,
         },
       ]);
+    });
+
+    it('lets an agent change the details and priority of their own ticket', async () => {
+      const { id } = await createTicket({ assigneeId: agentId });
+
+      await patch(id, { title: 'New title', priority: 'HIGH' }, agentCookie).expect(200);
+
+      expect(await readTicket(id)).toMatchObject({ title: 'New title', priority: 'HIGH' });
+      expect(await readChanges(id)).toEqual(
+        expect.arrayContaining([
+          { type: 'PRIORITY_CHANGED', previousValue: 'MEDIUM', newValue: 'HIGH', actorId: agentId },
+          { type: 'DETAILS_UPDATED', previousValue: null, newValue: 'title', actorId: agentId },
+        ]),
+      );
+      expect(await readChanges(id)).toHaveLength(2);
     });
 
     it('leaves the ticket and its history alone when nothing differs', async () => {
@@ -389,6 +410,27 @@ describe('tickets', () => {
       expect(await listTitles(`assigneeId=${otherAgentId}`, agentCookie)).toEqual([]);
       expect(await listTitles('assigneeId=unassigned', agentCookie)).toEqual([]);
       expect(await listTitles('search=invoices', agentCookie)).toEqual([]);
+    });
+  });
+
+  describe('paging through tied sort values', () => {
+    it('shows every ticket exactly once, in id order', async () => {
+      const ids = [1, 2, 3, 4, 5].map((n) => `00000000-0000-4000-8000-00000000000${n}`);
+      // Saved in reverse, so that the storage order cannot pass for the expected one.
+      for (const id of [...ids].reverse()) {
+        await prisma.ticket.create({ data: { ...newTicket, id } });
+      }
+
+      const listedIds: string[] = [];
+      for (const page of [1, 2, 3]) {
+        const response = await api()
+          .get(`/api/tickets?sortBy=priority&pageSize=2&page=${page}`)
+          .set('Cookie', adminCookie)
+          .expect(200);
+        listedIds.push(...ticketPageSchema.parse(response.body).items.map((ticket) => ticket.id));
+      }
+
+      expect(listedIds).toEqual(ids);
     });
   });
 
