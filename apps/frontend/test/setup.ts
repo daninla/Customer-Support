@@ -1,7 +1,7 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { useSidebarStore } from './shared/stores/sidebar.store';
-import { useThemeStore } from './shared/stores/theme.store';
+import { useSidebarStore } from '@/shared/stores/sidebar.store';
+import { useThemeStore } from '@/shared/stores/theme.store';
 
 // jsdom lacks these browser features, which the shadcn/ui components rely on.
 class ResizeObserverStub {

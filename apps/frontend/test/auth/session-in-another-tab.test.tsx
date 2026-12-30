@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp } from './testing/render-app';
+import { renderApp } from '../support/render-app';
 import {
   admin,
   agent,
@@ -8,7 +8,7 @@ import {
   buildComment,
   buildTicket,
   fakeSupportDeskApi,
-} from './testing/support-desk-api';
+} from '../support/support-desk-api';
 
 const ticket = buildTicket();
 

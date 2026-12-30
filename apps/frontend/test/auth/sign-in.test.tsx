@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { renderApp } from './testing/render-app';
-import { agent, apiError, fakeSupportDeskApi } from './testing/support-desk-api';
+import { renderApp } from '../support/render-app';
+import { agent, apiError, fakeSupportDeskApi } from '../support/support-desk-api';
 
 describe('signing in', () => {
   it('sends a signed-out visitor to sign-in and then back to the requested address', async () => {

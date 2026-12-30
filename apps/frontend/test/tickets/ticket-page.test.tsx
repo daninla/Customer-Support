@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { FakeApiCall } from '@/services/fake-api';
-import { renderApp } from './testing/render-app';
+import type { FakeApiCall } from '../support/fake-api';
+import { renderApp } from '../support/render-app';
 import {
   agent,
   apiError,
@@ -9,7 +9,7 @@ import {
   buildComment,
   buildTicket,
   fakeSupportDeskApi,
-} from './testing/support-desk-api';
+} from '../support/support-desk-api';
 
 const ticket = buildTicket();
 const address = `/tickets/${ticket.id}`;

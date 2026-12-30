@@ -78,8 +78,11 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: globals.node } },
-  { files: ['apps/frontend/src/**/*.{ts,tsx}'], languageOptions: { globals: globals.browser } },
-  { files: ['apps/frontend/src/**/*.{ts,tsx}'], ...reactHooks.configs.flat.recommended },
+  {
+    files: ['apps/frontend/{src,test}/**/*.{ts,tsx}'],
+    languageOptions: { globals: globals.browser },
+  },
+  { files: ['apps/frontend/{src,test}/**/*.{ts,tsx}'], ...reactHooks.configs.flat.recommended },
   ...backendLayerRules,
   ...frontendLayerRules,
 );

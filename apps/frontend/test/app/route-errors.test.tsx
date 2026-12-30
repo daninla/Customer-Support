@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { renderApp } from './testing/render-app';
-import { fakeSupportDeskApi } from './testing/support-desk-api';
+import { renderApp } from '../support/render-app';
+import { fakeSupportDeskApi } from '../support/support-desk-api';
 
 // What a browser does when a new release has replaced the file of a page not yet opened.
 vi.mock('@/pages/tickets/TicketsPage', () => {

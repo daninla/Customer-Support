@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp } from './testing/render-app';
-import { agent, fakeSupportDeskApi } from './testing/support-desk-api';
+import { renderApp } from '../support/render-app';
+import { agent, fakeSupportDeskApi } from '../support/support-desk-api';
 
 const findTicketLink = () => screen.findByRole('link', { name: 'Cannot export invoices' });
 

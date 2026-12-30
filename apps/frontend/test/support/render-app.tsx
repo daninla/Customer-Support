@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { AppProviders } from '../AppProviders';
-import { createQueryClient } from '../query-client';
-import { appRoutes } from '../routes';
+import { AppProviders } from '@/app/AppProviders';
+import { createQueryClient } from '@/app/query-client';
+import { appRoutes } from '@/app/routes';
 
 export function renderApp(address: string) {
   const router = createMemoryRouter(appRoutes, { initialEntries: [address] });

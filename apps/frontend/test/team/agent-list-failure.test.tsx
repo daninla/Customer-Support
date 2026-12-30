@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp } from './testing/render-app';
-import { apiError, buildTicket, fakeSupportDeskApi } from './testing/support-desk-api';
+import { renderApp } from '../support/render-app';
+import { apiError, buildTicket, fakeSupportDeskApi } from '../support/support-desk-api';
 
 const adminsTicket = buildTicket({
   permissions: { canEdit: true, canAssign: true, canDelete: true, canComment: true },

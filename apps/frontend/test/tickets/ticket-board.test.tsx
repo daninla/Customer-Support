@@ -1,15 +1,15 @@
 import type { TicketResponse, TicketStatus } from '@support-desk/shared';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { FakeApiCall, FakeApiReply } from '@/services/fake-api';
-import { renderApp } from './testing/render-app';
+import type { FakeApiCall, FakeApiReply } from '../support/fake-api';
+import { renderApp } from '../support/render-app';
 import {
   agent,
   apiError,
   buildTicket,
   fakeSupportDeskApi,
   ticketPage,
-} from './testing/support-desk-api';
+} from '../support/support-desk-api';
 
 const openTicket = buildTicket({ status: 'OPEN', allowedNextStatuses: ['IN_PROGRESS'] });
 const ticketOfAnotherAgent = buildTicket({

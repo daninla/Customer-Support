@@ -1,8 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { FakeApiCall } from '@/services/fake-api';
-import { renderApp } from './testing/render-app';
-import { agent, buildTicket, fakeSupportDeskApi, ticketPage } from './testing/support-desk-api';
+import type { FakeApiCall } from '../support/fake-api';
+import { renderApp } from '../support/render-app';
+import { agent, buildTicket, fakeSupportDeskApi, ticketPage } from '../support/support-desk-api';
 
 const lastTicketQuery = (calls: FakeApiCall[]) =>
   calls.filter((call) => call.path === '/tickets').at(-1)?.queryParameters;

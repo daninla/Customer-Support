@@ -1,5 +1,5 @@
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { apiClient } from './api.service';
+import { apiClient } from '@/services/api.service';
 
 // Test support: replaces the network under axios, so services and hooks run for real.
 

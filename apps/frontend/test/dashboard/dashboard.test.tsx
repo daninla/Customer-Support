@@ -1,14 +1,14 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { FakeApiCall } from '@/services/fake-api';
-import { chooseAssignee, renderApp } from './testing/render-app';
+import type { FakeApiCall } from '../support/fake-api';
+import { chooseAssignee, renderApp } from '../support/render-app';
 import {
   agent,
   apiError,
   buildTicket,
   fakeSupportDeskApi,
   ticketPage,
-} from './testing/support-desk-api';
+} from '../support/support-desk-api';
 
 const callsTo = (calls: FakeApiCall[], path: string) => calls.filter((call) => call.path === path);
 

@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { expect, it, vi } from 'vitest';
-import { TicketSearchInput } from './TicketSearchInput';
+import { TicketSearchInput } from '@/features/ticket-filters/TicketSearchInput';
 
 it('keeps what was typed while its own search was being applied to the URL', async () => {
   const user = userEvent.setup();

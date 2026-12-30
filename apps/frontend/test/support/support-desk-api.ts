@@ -10,7 +10,7 @@ import type {
   TicketTrendResponse,
   TicketResponse,
 } from '@support-desk/shared';
-import { installFakeApi, type FakeApiCall, type FakeApiReply } from '@/services/fake-api';
+import { installFakeApi, type FakeApiCall, type FakeApiReply } from './fake-api';
 
 export const admin: CurrentUserResponse = {
   id: '10000000-0000-4000-8000-000000000001',

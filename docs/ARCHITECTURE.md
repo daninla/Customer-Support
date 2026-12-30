@@ -121,6 +121,8 @@ src/
   shared/      ui (shadcn/ui), lib, config, api error, UI stores
 ```
 
+Tests live in `apps/frontend/test`, one folder per screen, with shared helpers in `test/support`.
+
 Imports go downwards only: `app → pages → features → entities → services → shared`. Slices on the same layer do not import each other; a page combines them. Files in `services` may import each other's query keys. Handling of 401 is wired in `app` and ignores `INVALID_CREDENTIALS`. The role may be read for routes, navigation, the assignee filter and the assignee field of the create form.
 
 `widgets` is left out because no large block repeats on several pages: charts live on the dashboard, the board on the tickets page, history on the ticket page, and the sidebar in `app`. Add the layer when a block is really needed on a second page.
