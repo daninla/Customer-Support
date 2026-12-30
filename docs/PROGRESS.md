@@ -2,7 +2,7 @@
 
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
-**Current stage:** 7, Ticket page and forms
+**Current stage:** 8, Kanban board
 **Waiting for the user:** nothing
 
 | Stage | Status |
@@ -16,8 +16,8 @@ The lead agent updates this file after every stage. Write only what was actually
 | 5 Comments, activity and statistics API | Done, reviewed |
 | 6 First screens | Done |
 | Checkpoint 2 | Approved |
-| 7 Ticket page and forms | In progress |
-| 8 Kanban board | Not started |
+| 7 Ticket page and forms | Done |
+| 8 Kanban board | In progress |
 | 9 Dashboard and team | Not started |
 | 10 E2E and final review | Not started |
 
@@ -32,6 +32,11 @@ Checks run and results:
 Problems found and fixed:
 Not verified:
 ```
+
+### Stage 7: Ticket page and forms, plus A39 (2026-12-30)
+Done: agents read all tickets and change only their own, with "My tickets" and "All tickets" tabs; ticket, create and edit pages; comments, history, delete.
+Checks run and results: lint, typecheck, test, build, format check pass; headless Chrome at 375 and 1440.
+Not verified: 768 px, dark theme on the new screens, other browsers. Signing out with unsaved changes does not warn.
 
 ### Stage 6: First screens (2026-12-30)
 Done: theme, layout, sign-in, tickets table with filters, search, sorting, pagination and states.

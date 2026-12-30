@@ -31,13 +31,13 @@ describe('layout', () => {
     expect(localStorage.getItem('support-desk-theme')).toContain('dark');
   });
 
-  it('leads from a ticket title to a page that says details are not built yet', async () => {
+  it('leads from a ticket title to the page of that ticket', async () => {
     fakeSupportDeskApi();
     const { user } = renderApp('/tickets');
 
     await user.click(await findTicketLink());
 
-    expect(await screen.findByText('This page is not built yet')).toBeDefined();
+    expect(await screen.findByRole('heading', { name: 'Cannot export invoices' })).toBeDefined();
   });
 
   it('explains an unknown address', async () => {

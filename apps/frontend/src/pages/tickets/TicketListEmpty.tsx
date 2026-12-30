@@ -13,6 +13,7 @@ import {
 interface TicketListEmptyProps {
   hasTicketsOnOtherPages: boolean;
   hasActiveFilters: boolean;
+  isOwnTicketsOnly: boolean;
   onClearFilters: () => void;
   onGoToFirstPage: () => void;
 }
@@ -20,6 +21,7 @@ interface TicketListEmptyProps {
 export function TicketListEmpty({
   hasTicketsOnOtherPages,
   hasActiveFilters,
+  isOwnTicketsOnly,
   onClearFilters,
   onGoToFirstPage,
 }: TicketListEmptyProps) {
@@ -66,8 +68,14 @@ export function TicketListEmpty({
         <EmptyMedia variant="icon">
           <InboxIcon />
         </EmptyMedia>
-        <EmptyTitle>No tickets yet</EmptyTitle>
-        <EmptyDescription>Tickets appear here once they are created.</EmptyDescription>
+        <EmptyTitle>
+          {isOwnTicketsOnly ? 'No tickets assigned to you' : 'No tickets yet'}
+        </EmptyTitle>
+        <EmptyDescription>
+          {isOwnTicketsOnly
+            ? 'Tickets you create or are given appear here.'
+            : 'Tickets appear here once they are created.'}
+        </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button asChild>

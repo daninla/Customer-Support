@@ -1,4 +1,9 @@
-import type { CurrentUserResponse, TicketResponse } from '@support-desk/shared';
+import type {
+  ActivityEntryResponse,
+  CommentResponse,
+  CurrentUserResponse,
+  TicketResponse,
+} from '@support-desk/shared';
 import { installFakeApi, type FakeApiCall, type FakeApiReply } from '@/services/fake-api';
 
 export const admin: CurrentUserResponse = {
@@ -36,6 +41,30 @@ export function buildTicket(overrides: Partial<TicketResponse> = {}): TicketResp
   };
 }
 
+export function buildComment(overrides: Partial<CommentResponse> = {}): CommentResponse {
+  return {
+    id: '30000000-0000-4000-8000-000000000001',
+    body: 'We are looking into it.',
+    author: { id: agent.id, name: agent.name },
+    createdAt: '2026-12-29T10:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function buildActivityEntry(
+  overrides: Partial<ActivityEntryResponse> = {},
+): ActivityEntryResponse {
+  return {
+    id: '40000000-0000-4000-8000-000000000001',
+    type: 'TICKET_CREATED',
+    previousValue: null,
+    newValue: null,
+    actor: { id: admin.id, name: admin.name },
+    createdAt: '2026-12-29T08:00:00.000Z',
+    ...overrides,
+  };
+}
+
 export function ticketPage(
   items: TicketResponse[],
   { page = 1, totalItems = items.length, totalPages = Math.ceil(totalItems / 20) } = {},
@@ -51,6 +80,10 @@ interface SupportDeskApiOptions {
   /** Who already has a session when the app opens. */
   signedInUser?: CurrentUserResponse | null;
   tickets?: (call: FakeApiCall) => FakeApiReply | Promise<FakeApiReply>;
+  /** The ticket that every ticket address answers with. */
+  ticket?: TicketResponse;
+  comments?: CommentResponse[];
+  activity?: ActivityEntryResponse[];
   /** Replaces the default reply of any call; return nothing to keep the default. */
   override?: (call: FakeApiCall) => FakeApiReply | undefined;
 }
@@ -58,6 +91,9 @@ interface SupportDeskApiOptions {
 export function fakeSupportDeskApi({
   signedInUser = admin,
   tickets = () => ticketPage([buildTicket()]),
+  ticket = buildTicket(),
+  comments = [],
+  activity = [],
   override,
 }: SupportDeskApiOptions = {}) {
   let sessionUser = signedInUser;
@@ -83,6 +119,12 @@ export function fakeSupportDeskApi({
         return { status: 200, body: [agent] };
       case 'GET /tickets':
         return tickets(call);
+      case `GET /tickets/${ticket.id}`:
+        return { status: 200, body: ticket };
+      case `GET /tickets/${ticket.id}/comments`:
+        return { status: 200, body: [...comments] };
+      case `GET /tickets/${ticket.id}/activity`:
+        return { status: 200, body: [...activity] };
       default:
         return apiError(404, 'ROUTE_NOT_FOUND');
     }

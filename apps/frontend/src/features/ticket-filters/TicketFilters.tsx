@@ -41,7 +41,7 @@ export function TicketFilters() {
           changeFilters({ priority: ticketPrioritySchema.safeParse(value).data })
         }
       />
-      {/* Agents see only their own tickets, so there is nobody to choose from. */}
+      {/* Agents choose between their tabs instead. */}
       {currentUser?.role === 'ADMIN' && (
         <AssigneeFilter
           assigneeId={filters.assigneeId}

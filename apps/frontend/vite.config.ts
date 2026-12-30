@@ -10,6 +10,22 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // The proxy keeps the API on the same origin as the page, so the session cookie just works.
   server: { port: 5173, proxy: { '/api': apiAddress } },
+  build: {
+    rolldownOptions: {
+      output: {
+        // React changes rarely, so browsers can keep it cached across releases of our code.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              // pnpm repeats peer dependencies in folder names, so only the last folder counts.
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

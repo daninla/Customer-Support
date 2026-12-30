@@ -35,9 +35,12 @@ describe('tickets page states', () => {
     renderApp('/tickets');
 
     expect(await screen.findByText('No tickets yet')).toBeDefined();
-    expect(screen.getByRole('link', { name: 'Create ticket' }).getAttribute('href')).toBe(
+    // One above the list and one in the empty state itself.
+    const createLinks = screen.getAllByRole('link', { name: 'Create ticket' });
+    expect(createLinks.map((link) => link.getAttribute('href'))).toEqual([
       '/tickets/new',
-    );
+      '/tickets/new',
+    ]);
   });
 
   it('offers to clear the filters when nothing matches them', async () => {

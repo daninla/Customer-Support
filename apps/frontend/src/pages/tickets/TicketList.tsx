@@ -10,8 +10,15 @@ import { TicketListEmpty } from './TicketListEmpty';
 import { TicketListSkeleton } from './TicketListSkeleton';
 
 export function TicketList() {
-  const { filters, hasActiveFilters, changeFilters, sortByColumn, clearFilters } =
-    useTicketListFilters();
+  const {
+    filters,
+    hasOwnerTabs,
+    ownerTab,
+    hasActiveFilters,
+    changeFilters,
+    sortByColumn,
+    clearFilters,
+  } = useTicketListFilters();
   const {
     data: ticketPage,
     error,
@@ -40,6 +47,7 @@ export function TicketList() {
       <TicketListEmpty
         hasTicketsOnOtherPages={totalItems > 0}
         hasActiveFilters={hasActiveFilters}
+        isOwnTicketsOnly={hasOwnerTabs && ownerTab === 'mine'}
         onClearFilters={clearFilters}
         onGoToFirstPage={() => changeFilters({ page: 1 })}
       />

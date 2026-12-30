@@ -1,23 +1,34 @@
 import type { TicketSortField } from '@support-desk/shared';
 import { useSearchParams } from 'react-router';
+import { useCurrentUser } from '@/services/auth.service';
 import type { TicketListFilters } from '@/services/ticket.service';
 import {
-  DEFAULT_TICKET_LIST_FILTERS,
-  readTicketListFilters,
-  writeTicketListFilters,
+  DEFAULT_TICKET_LIST_URL_STATE,
+  readTicketListUrlState,
+  writeTicketListUrlState,
+  type TicketListUrlState,
 } from './ticket-list-search-params';
 
-/** The list's filters, sorting and page. The URL is the only place they are stored. */
+/** The list's tab, filters, sorting and page. The URL is the only place they are stored. */
 export function useTicketListFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const filters = readTicketListFilters(searchParams);
+  const { data: currentUser } = useCurrentUser();
+  const urlState = readTicketListUrlState(searchParams);
+  const { tab: ownerTab, ...filtersInUrl } = urlState;
+
+  // For an agent the tab, not the address, decides whose tickets are listed.
+  const hasOwnerTabs = currentUser?.role === 'SUPPORT_AGENT';
+  const agentsAssigneeId = ownerTab === 'mine' ? currentUser?.id : undefined;
+  const filters: TicketListFilters = hasOwnerTabs
+    ? { ...filtersInUrl, assigneeId: agentsAssigneeId }
+    : filtersInUrl;
 
   // Any change to what is listed starts again from the first page.
   const changeFilters = (
-    changes: Partial<TicketListFilters>,
+    changes: Partial<TicketListUrlState>,
     { shouldReplaceHistoryEntry = false } = {},
   ) =>
-    setSearchParams(writeTicketListFilters({ ...filters, page: 1, ...changes }), {
+    setSearchParams(writeTicketListUrlState({ ...urlState, page: 1, ...changes }), {
       replace: shouldReplaceHistoryEntry,
     });
 
@@ -27,10 +38,10 @@ export function useTicketListFilters() {
   };
 
   const clearFilters = () => {
-    const { sortBy, sortDirection } = filters;
+    const { tab, sortBy, sortDirection } = urlState;
     // The marker tells the search box to drop text that is still waiting to be applied.
     setSearchParams(
-      writeTicketListFilters({ ...DEFAULT_TICKET_LIST_FILTERS, sortBy, sortDirection }),
+      writeTicketListUrlState({ ...DEFAULT_TICKET_LIST_URL_STATE, tab, sortBy, sortDirection }),
       { state: { areFiltersCleared: true } },
     );
   };
@@ -38,8 +49,16 @@ export function useTicketListFilters() {
   const hasActiveFilters =
     filters.status.length > 0 ||
     Boolean(filters.priority) ||
-    Boolean(filters.assigneeId) ||
+    Boolean(filtersInUrl.assigneeId && !hasOwnerTabs) ||
     filters.search.trim() !== '';
 
-  return { filters, hasActiveFilters, changeFilters, sortByColumn, clearFilters };
+  return {
+    filters,
+    hasOwnerTabs,
+    ownerTab,
+    hasActiveFilters,
+    changeFilters,
+    sortByColumn,
+    clearFilters,
+  };
 }

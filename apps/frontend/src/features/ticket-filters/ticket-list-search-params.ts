@@ -8,7 +8,16 @@ import {
 import { z } from 'zod';
 import type { TicketListFilters } from '@/services/ticket.service';
 
-export const DEFAULT_TICKET_LIST_FILTERS: TicketListFilters = {
+/** An agent's two tabs on the tickets page. Admins have none. */
+export type TicketOwnerTab = 'mine' | 'all';
+
+/** What the address of the tickets page remembers. The API knows nothing about tabs. */
+export interface TicketListUrlState extends TicketListFilters {
+  tab: TicketOwnerTab;
+}
+
+export const DEFAULT_TICKET_LIST_URL_STATE: TicketListUrlState = {
+  tab: 'mine',
   status: [],
   search: '',
   sortBy: 'createdAt',
@@ -18,6 +27,7 @@ export const DEFAULT_TICKET_LIST_FILTERS: TicketListFilters = {
 
 // Every field falls back on its own, so one broken value in a link does not lose the others.
 const searchParamsSchema = z.object({
+  tab: z.enum(['mine', 'all']).catch('mine'),
   status: z
     .string()
     .transform((statuses) =>
@@ -33,22 +43,24 @@ const searchParamsSchema = z.object({
     .string()
     .transform((searchText) => searchText.slice(0, MAXIMUM_SEARCH_LENGTH))
     .catch(''),
-  sortBy: ticketSortFieldSchema.catch(DEFAULT_TICKET_LIST_FILTERS.sortBy),
-  sortDirection: sortDirectionSchema.catch(DEFAULT_TICKET_LIST_FILTERS.sortDirection),
-  page: z.coerce.number().int().min(1).catch(DEFAULT_TICKET_LIST_FILTERS.page),
+  sortBy: ticketSortFieldSchema.catch(DEFAULT_TICKET_LIST_URL_STATE.sortBy),
+  sortDirection: sortDirectionSchema.catch(DEFAULT_TICKET_LIST_URL_STATE.sortDirection),
+  page: z.coerce.number().int().min(1).catch(DEFAULT_TICKET_LIST_URL_STATE.page),
 });
 
-export function readTicketListFilters(searchParams: URLSearchParams): TicketListFilters {
+export function readTicketListUrlState(searchParams: URLSearchParams): TicketListUrlState {
   return searchParamsSchema.parse(Object.fromEntries(searchParams));
 }
 
 /** Leaves defaults out, so that a plain list has a plain address. */
-export function writeTicketListFilters(filters: TicketListFilters): URLSearchParams {
+export function writeTicketListUrlState(urlState: TicketListUrlState): URLSearchParams {
   const searchParams = new URLSearchParams();
 
-  for (const [name, value] of Object.entries(filters)) {
+  for (const [name, value] of Object.entries(urlState)) {
     const text = String(value ?? '');
-    const defaultText = String(DEFAULT_TICKET_LIST_FILTERS[name as keyof TicketListFilters] ?? '');
+    const defaultText = String(
+      DEFAULT_TICKET_LIST_URL_STATE[name as keyof TicketListUrlState] ?? '',
+    );
     if (text !== defaultText) searchParams.set(name, text);
   }
 
