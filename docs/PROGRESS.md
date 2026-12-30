@@ -2,8 +2,8 @@
 
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
-**Current stage:** 6, First screens
-**Waiting for the user:** nothing
+**Current stage:** Checkpoint 2
+**Waiting for the user:** review of the first screens
 
 | Stage | Status |
 |---|---|
@@ -14,8 +14,8 @@ The lead agent updates this file after every stage. Write only what was actually
 | 3 Sign-in and users API | Done |
 | 4 Tickets API | Done |
 | 5 Comments, activity and statistics API | Done, reviewed |
-| 6 First screens | In progress |
-| Checkpoint 2 | Not started |
+| 6 First screens | Done |
+| Checkpoint 2 | Waiting for the user |
 | 7 Ticket page and forms | Not started |
 | 8 Kanban board | Not started |
 | 9 Dashboard and team | Not started |
@@ -32,6 +32,12 @@ Checks run and results:
 Problems found and fixed:
 Not verified:
 ```
+
+### Stage 6: First screens (2026-12-30)
+Done: theme, layout, sign-in, tickets table with filters, search, sorting, pagination and states.
+Checks run and results: lint, typecheck, test, build, format check pass; Compose build and seed; lead saw sign-in and the ticket list in the browser.
+Problems found and fixed: none in the lead review.
+Not verified: real devices, other browsers, screen readers; error and empty states only in tests. The build warns of a chunk over 500 kB.
 
 ### Review after stage 5 (2026-12-30)
 Done: `test-reviewer` found no critical, high or medium defects; two low ones and three test gaps fixed test-first.
