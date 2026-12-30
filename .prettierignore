@@ -1,0 +1,8 @@
+docs
+.claude
+CLAUDE.md
+pnpm-lock.yaml
+**/dist
+**/coverage
+**/src/generated
+apps/frontend/src/shared/ui

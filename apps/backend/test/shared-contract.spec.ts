@@ -1,0 +1,69 @@
+import {
+  changeTicketStatusRequestSchema,
+  createTicketRequestSchema,
+  listTicketsQuerySchema,
+  loginRequestSchema,
+  newPasswordSchema,
+  updateTicketRequestSchema,
+} from '@support-desk/shared';
+import { describe, expect, it } from 'vitest';
+
+describe('API contract', () => {
+  it('trims and lower-cases emails', () => {
+    const credentials = loginRequestSchema.parse({
+      email: '  Admin@Example.COM ',
+      password: 'secret',
+    });
+
+    expect(credentials.email).toBe('admin@example.com');
+  });
+
+  it('limits passwords to 72 bytes, not 72 characters', () => {
+    expect(newPasswordSchema.safeParse('a'.repeat(72)).success).toBe(true);
+    expect(newPasswordSchema.safeParse('a'.repeat(73)).success).toBe(false);
+    expect(newPasswordSchema.safeParse('ї'.repeat(37)).success).toBe(false);
+  });
+
+  it('changes only the fields that a ticket update names', () => {
+    expect(updateTicketRequestSchema.parse({ title: 'New title' })).toEqual({ title: 'New title' });
+  });
+
+  it('rejects a ticket update that changes nothing', () => {
+    expect(updateTicketRequestSchema.safeParse({}).success).toBe(false);
+    expect(updateTicketRequestSchema.safeParse({ status: 'CLOSED' }).success).toBe(false);
+  });
+
+  it('creates a ticket with medium priority unless told otherwise', () => {
+    const ticket = createTicketRequestSchema.parse({
+      title: 'Title',
+      description: 'Description',
+      customerName: 'Customer',
+      customerEmail: 'customer@example.com',
+    });
+
+    expect(ticket.priority).toBe('MEDIUM');
+  });
+
+  it('requires the status the client saw when changing status', () => {
+    expect(changeTicketStatusRequestSchema.safeParse({ status: 'RESOLVED' }).success).toBe(false);
+  });
+
+  it('accepts one or several comma-separated statuses in the ticket list', () => {
+    expect(listTicketsQuerySchema.parse({ status: 'OPEN' }).status).toEqual(['OPEN']);
+    expect(listTicketsQuerySchema.parse({ status: 'OPEN,IN_PROGRESS' }).status).toEqual([
+      'OPEN',
+      'IN_PROGRESS',
+    ]);
+    expect(listTicketsQuerySchema.safeParse({ status: 'OPEN,DONE' }).success).toBe(false);
+  });
+
+  it('fills in paging and sorting and ignores an empty search', () => {
+    expect(listTicketsQuerySchema.parse({ search: '  ' })).toEqual({
+      search: undefined,
+      sortBy: 'createdAt',
+      sortDirection: 'desc',
+      page: 1,
+      pageSize: 20,
+    });
+  });
+});

@@ -1,0 +1,52 @@
+# Progress
+
+The lead agent updates this file after every stage. Write only what was actually done and observed.
+
+**Current stage:** 3, Sign-in and users API
+**Waiting for the user:** nothing
+
+| Stage | Status |
+|---|---|
+| 0 Architecture review | Done |
+| Checkpoint 1 | Approved |
+| 1 Scaffold | Done |
+| 2 Contract, schema and seed | Done |
+| 3 Sign-in and users API | In progress |
+| 4 Tickets API | Not started |
+| 5 Comments, activity and statistics API | Not started |
+| 6 First screens | Not started |
+| Checkpoint 2 | Not started |
+| 7 Ticket page and forms | Not started |
+| 8 Kanban board | Not started |
+| 9 Dashboard and team | Not started |
+| 10 E2E and final review | Not started |
+
+## Log
+
+Add an entry per stage, newest first:
+
+```
+### Stage N: name (date)
+Done:
+Checks run and results:
+Problems found and fixed:
+Not verified:
+```
+
+### Stage 2: Contract, schema and seed (2026-12-30)
+Done: Zod contract in `packages/shared`, Prisma schema, migration `0001_init`, repeatable seed, API image runs migrations at start.
+Checks run and results: lead reran lint, typecheck, test, build, format check: pass. Implementer: migrate and seed twice on an empty database and in the Compose `api` container.
+Problems found and fixed: none in review.
+Not verified: `pnpm dev`. Reseeding replaces seeded tickets, including edits made to them.
+
+### Stage 1: Scaffold (2026-12-30)
+Done: pnpm workspace, strict TypeScript 6, ESLint boundary rules, Prettier, Vitest, Compose (postgres, api, web on nginx), `.env.example`, git and the commit hook.
+Checks run and results: lint, typecheck, test (3 tests), build and format check pass; `docker compose up` serves web and API; Vite dev server answers; wrong imports fail lint; the hook rejects a Claude co-author.
+Problems found and fixed: the shadcn CLI did not add `class-variance-authority` and `radix-ui`; it now uses shadcn's own `cn` package instead of `clsx` and `tailwind-merge`.
+Not verified: nothing for this stage.
+
+### Stage 0: Architecture review (2026-12-30)
+Done: `architect` reviewed the documents; contradictions fixed in ARCHITECTURE, DATABASE and API; new proposals P13-P18.
+Checks run and results: Node 24.24.0, pnpm 12.29.0, Docker server 29.10.1 running, global git identity set. npm registry: NestJS 12.8, React Router 8.5, Vite 8.4, Prisma client 7.10.
+Problems found and fixed: layer rules contradicted the code samples; visibility and comment rules had no single owner; activity writing was described two ways.
+Not verified: installation and runtime compatibility. TypeScript must be pinned to 6.0 (latest 7.1 is outside typescript-eslint's range) and Prisma to 7 (latest is 8).

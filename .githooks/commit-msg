@@ -1,0 +1,15 @@
+#!/bin/sh
+# Commits belong to the project owner alone. Rejects any AI attribution.
+# Enable once per clone: git config core.hooksPath .githooks
+
+commit_message_file="$1"
+
+if grep -Eiq '^[[:space:]]*co-authored-by:.*(claude|anthropic)|generated (with|by).*claude|noreply@anthropic\.com|claude\.ai/|^[[:space:]]*claude-session:' "$commit_message_file"; then
+  echo "Commit rejected: remove the Claude attribution from the message." >&2
+  exit 1
+fi
+
+if { git var GIT_AUTHOR_IDENT; git var GIT_COMMITTER_IDENT; } | grep -Eiq 'claude|anthropic'; then
+  echo "Commit rejected: the author and committer must be the project owner." >&2
+  exit 1
+fi
