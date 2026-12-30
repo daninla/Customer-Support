@@ -2,7 +2,7 @@
 
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
-**Current stage:** 3, Sign-in and users API
+**Current stage:** 4, Tickets API
 **Waiting for the user:** nothing
 
 | Stage | Status |
@@ -11,8 +11,8 @@ The lead agent updates this file after every stage. Write only what was actually
 | Checkpoint 1 | Approved |
 | 1 Scaffold | Done |
 | 2 Contract, schema and seed | Done |
-| 3 Sign-in and users API | In progress |
-| 4 Tickets API | Not started |
+| 3 Sign-in and users API | Done |
+| 4 Tickets API | In progress |
 | 5 Comments, activity and statistics API | Not started |
 | 6 First screens | Not started |
 | Checkpoint 2 | Not started |
@@ -32,6 +32,12 @@ Checks run and results:
 Problems found and fixed:
 Not verified:
 ```
+
+### Stage 3: Sign-in and users API (2026-12-30)
+Done: login, logout, current user, guards, error filter, users; integration tests on a `_test` database. Folder `presenter` renamed to `presentation`.
+Checks run and results: lint, typecheck, test, build, format check pass. `pnpm test` needs PostgreSQL.
+Problems found and fixed: unknown routes answer in NestJS's format; fixed in stage 4 (A36).
+Not verified: the `Secure` cookie over real HTTPS.
 
 ### Stage 2: Contract, schema and seed (2026-12-30)
 Done: Zod contract in `packages/shared`, Prisma schema, migration `0001_init`, repeatable seed, API image runs migrations at start.

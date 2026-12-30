@@ -52,7 +52,7 @@ src/
 
 ```
 modules/tickets/
-  presenter/
+  presentation/
     tickets.controller.ts
     ticket-response.mapper.ts            domain ticket -> API response
   application/
@@ -78,7 +78,7 @@ modules/tickets/
 
 | Layer | Question it answers | May import |
 |---|---|---|
-| `presenter` | How does this look over HTTP? | `application`, `domain`, shared schemas |
+| `presentation` | How does this look over HTTP? | `application`, `domain`, shared schemas |
 | `application` | What steps make up this scenario? | `domain`, NestJS dependency injection decorators |
 | `domain` | What are the rules? | Shared types and `common/domain` |
 | `infrastructure` | How is it stored? | `domain`, Prisma |

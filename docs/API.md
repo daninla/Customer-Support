@@ -7,7 +7,7 @@ Base path `/api`, JSON. Every endpoint except `POST /auth/login` and `POST /auth
 | Method and path | Who | Purpose |
 |---|---|---|
 | `POST /auth/login` | Anyone | Check email and password, set the cookie, return the user |
-| `POST /auth/logout` | Anyone | Clear the cookie |
+| `POST /auth/logout` | Anyone | Clear the cookie, 204 |
 | `GET /auth/me` | Signed in | Current user |
 | `GET /users` | Admin | Users; filter `role` |
 | `GET /users/:userId` | Admin | One user |

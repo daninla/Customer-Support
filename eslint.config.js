@@ -20,7 +20,7 @@ const backendLayerRules = [
       '@nestjs/*',
       ...PRISMA_IMPORTS,
       '**/application/**',
-      '**/presenter/**',
+      '**/presentation/**',
       '**/infrastructure/**',
       '**/database/**',
     ],
@@ -28,17 +28,17 @@ const backendLayerRules = [
   {
     layer: 'application',
     message: 'application depends only on domain.',
-    forbidden: [...PRISMA_IMPORTS, '**/presenter/**', '**/infrastructure/**', '**/database/**'],
+    forbidden: [...PRISMA_IMPORTS, '**/presentation/**', '**/infrastructure/**', '**/database/**'],
   },
   {
-    layer: 'presenter',
-    message: 'presenter never touches storage.',
+    layer: 'presentation',
+    message: 'presentation never touches storage.',
     forbidden: [...PRISMA_IMPORTS, '**/infrastructure/**', '**/database/**'],
   },
   {
     layer: 'infrastructure',
     message: 'infrastructure depends only on domain.',
-    forbidden: ['**/application/**', '**/presenter/**'],
+    forbidden: ['**/application/**', '**/presentation/**'],
   },
 ].map(({ layer, message, forbidden }) => ({
   files: [`apps/backend/src/**/${layer}/**/*.ts`],

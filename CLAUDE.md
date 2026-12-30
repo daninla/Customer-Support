@@ -41,7 +41,7 @@ The owner will return to this code after a long break and is new to Clean Archit
 ## Engineering rules
 - TypeScript strict mode. No `any`; use `unknown` and narrow it.
 - Validate all external input at the API boundary with the shared Zod schemas.
-- Backend: every module has `presenter`, `application`, `domain`, `infrastructure`. See the `backend-conventions` skill.
+- Backend: every module has `presentation`, `application`, `domain`, `infrastructure`. See the `backend-conventions` skill.
 - Frontend: Feature-Sliced Design without `widgets`; all server work lives in `src/services`. See the `frontend-conventions` skill.
 - Server state lives in TanStack Query. Zustand is only for shared client or UI state.
 - Build the UI from shadcn/ui first. See the `ui-design` skill.

@@ -11,7 +11,7 @@ To deviate from an approved decision, add a new Proposed row, explain why, and a
 |---|---|---|
 | A1 | pnpm monorepo with `packages/shared` | One contract for both apps |
 | A2 | NestJS, PostgreSQL, Prisma | Owner's choice |
-| A3 | Simplified Clean Architecture: `presenter`, `application`, `domain`, `infrastructure` in each module, no hexagonal ports | Easier to scale; must stay readable for someone new to it |
+| A3 | Simplified Clean Architecture: `presentation`, `application`, `domain`, `infrastructure` in each module, no hexagonal ports | Easier to scale; must stay readable for someone new to it |
 | A4 | `application` reaches the database through a repository interface | Storage can be replaced and use cases tested without a database |
 | A5 | One file per use case | The file name says what it does |
 | A6 | Descriptive names are a requirement | The owner must understand the code after a long break |
@@ -39,6 +39,13 @@ To deviate from an approved decision, add a new Proposed row, explain why, and a
 | A28 | Docker Compose runs PostgreSQL and the whole application, API and frontend | The owner's answer at checkpoint 1; replaces P16 |
 | A29 | In Compose the frontend is a production build served by nginx, which proxies `/api` to the API | Vite on the host remains for development |
 | A30 | The lead commits after every finished stage, in the owner's name; still no push | The owner's standing request, 2026-12-30 |
+| A31 | The frontend keeps its own copy of the demo accounts for the quick sign-in buttons | `packages/shared` stays schemas and types only |
+| A32 | The Admin's "Unassigned" card counts only Open and In Progress tickets | What still needs an owner |
+| A33 | A new comment updates the ticket's `updatedAt`, in the seed too | |
+| A34 | Limits: password at least 8, name 100, title 200, description 10000, comment 5000; lists default to newest first; 10 recent activity entries | |
+| A35 | The HTTP layer folder is called `presentation` | The owner's correction |
+| A36 | Every API error, including unknown routes, uses the common error format | New codes are added to the contract |
+| A37 | Keep the `PasswordHasher` interface | Layer rules stay without exceptions |
 
 ## Approved at checkpoint 1
 
