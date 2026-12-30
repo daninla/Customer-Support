@@ -12,23 +12,23 @@ Base path `/api`, JSON. Every endpoint except `POST /auth/login` and `POST /auth
 | `GET /users` | Admin | Users; filter `role` |
 | `GET /users/:userId` | Admin | One user |
 | `POST /users` | Admin | Create a user |
-| `GET /tickets` | Signed in | Page of visible tickets |
+| `GET /tickets` | Signed in | Page of tickets |
 | `POST /tickets` | Signed in | Create a ticket |
-| `GET /tickets/:ticketId` | Can see it | Ticket details |
+| `GET /tickets/:ticketId` | Signed in | Ticket details |
 | `PATCH /tickets/:ticketId` | Can edit it | Any subset of title, description, priority, customer name, customer email |
 | `PATCH /tickets/:ticketId/status` | Can edit it | `{ "status": "RESOLVED", "expectedCurrentStatus": "IN_PROGRESS" }`; a stale expected status is 409 with `details.currentTicket` |
 | `PATCH /tickets/:ticketId/assignee` | Admin | `{ "assigneeId": "uuid" }` or `null` |
 | `DELETE /tickets/:ticketId` | Admin | Delete permanently, 204 |
-| `GET /tickets/:ticketId/comments` | Can see it | Comments, oldest first |
-| `POST /tickets/:ticketId/comments` | Can see it | Add a comment |
-| `GET /tickets/:ticketId/activity` | Can see it | History, oldest first |
+| `GET /tickets/:ticketId/comments` | Signed in | Comments, oldest first |
+| `POST /tickets/:ticketId/comments` | Admin or its assignee | Add a comment |
+| `GET /tickets/:ticketId/activity` | Signed in | History, oldest first |
 | `GET /stats/summary` | Signed in | Numbers for the cards |
 | `GET /stats/ticket-trend` | Signed in | Created and resolved per day; `days`, default 30 |
 | `GET /stats/distribution` | Signed in | Counts by status and by priority |
 | `GET /stats/recent-activity` | Signed in | Latest entries |
 | `GET /stats/agent-workload` | Admin | Active tickets per agent |
 
-All ticket and statistics endpoints are limited to the tickets the current user may see.
+Every signed-in user reads every ticket. Changing or commenting requires being its assignee or an Admin (403 otherwise). Statistics for a Support Agent cover only tickets assigned to them. "My tickets" is `assigneeId=<own id>`.
 
 ## `GET /tickets`
 
@@ -42,7 +42,7 @@ All ticket and statistics endpoints are limited to the tickets the current user 
 | `sortDirection` | `asc`, `desc` |
 | `page`, `pageSize` | From 1; default 20, at most 100 |
 
-Filters narrow what the user can already see: an agent who passes another agent's `assigneeId` gets an empty page. Always add `id` as the last sort key so that pages do not overlap. The board requests every column separately with `status` and `pageSize=20`; "Show more" requests the next page.
+Always add `id` as the last sort key so that pages do not overlap. The board requests every column separately with `status` and `pageSize=20`; "Show more" requests the next page.
 
 ```json
 { "items": [], "page": 1, "pageSize": 20, "totalItems": 0, "totalPages": 0 }

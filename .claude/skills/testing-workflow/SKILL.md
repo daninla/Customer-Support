@@ -15,7 +15,7 @@ Test names describe the rule: `rejects a new comment while the ticket is Resolve
 ## Backend integration tests
 Supertest with a separate PostgreSQL database that the tests migrate themselves. Refuse to run if the database name does not end in `_test`.
 - Ticket creation, updates, assignment and validation errors.
-- Another agent's ticket answers 404 for reading, editing, status, comments and activity, and is absent from lists and statistics.
+- Another agent's ticket can be read, answers 403 for editing, status and comments, and is absent from the agent's statistics.
 - An agent cannot delete or assign, and gets 403.
 - Every kind of change creates exactly one correct activity entry; a rejected change creates none.
 - Comments: rejected in Resolved, accepted again after reopening, accepted in Closed.

@@ -10,10 +10,11 @@ export interface NewComment {
 }
 
 export interface CommentRepository {
-  /** Oldest first. The caller must already know that the user may see the ticket. */
+  /** Oldest first. The caller must already know that the ticket exists. */
   findAllOfTicket(ticketId: string): Promise<Comment[]>;
   /**
-   * Locks the ticket, throws `TicketNotFoundError` when the author may not see it and
+   * Locks the ticket, throws `TicketNotFoundError` when it does not exist,
+   * `ActionNotAllowedError` when the author may not comment on it and
    * `TicketResolvedError` when it takes no comments. Saves the comment, its activity entry
    * and the new `updatedAt` of the ticket together.
    */

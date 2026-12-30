@@ -5,10 +5,11 @@ import {
   canCommentOnTicket,
   canDeleteTickets,
   canEditTicket,
-  canSeeTicket,
   chooseAssigneeIdForNewTicket,
   doesStatusAcceptComments,
   ensureRoleCanBeAssigned,
+  ensureUserCanChangeTicket,
+  getStatisticsScope,
 } from './ticket-permissions.js';
 import { AssigneeIsNotAgentError } from './ticket.errors.js';
 import type { Ticket } from './ticket.js';
@@ -36,12 +37,30 @@ describe('ticket permissions', () => {
     ['an Admin', admin, true, true, true],
     ['the assigned agent', assignedAgent, true, false, false],
     ['another agent', otherAgent, false, false, false],
-  ])('%s: see and edit %s, assign %s, delete %s', (_who, user, canSee, canAssign, canDelete) => {
-    expect(canSeeTicket(ticket, user)).toBe(canSee);
-    expect(canEditTicket(ticket, user)).toBe(canSee);
-    expect(canCommentOnTicket(ticket, user)).toBe(canSee);
+  ])('%s: change %s, assign %s, delete %s', (_who, user, canChange, canAssign, canDelete) => {
+    expect(canEditTicket(ticket, user)).toBe(canChange);
+    expect(canCommentOnTicket(ticket, user)).toBe(canChange);
     expect(canAssignTickets(user)).toBe(canAssign);
     expect(canDeleteTickets(user)).toBe(canDelete);
+  });
+
+  it('refuses a change by an agent who is not the assignee', () => {
+    const unassignedTicket = { ...ticket, assignee: null };
+
+    expect(() => ensureUserCanChangeTicket(ticket, assignedAgent)).not.toThrow();
+    expect(() => ensureUserCanChangeTicket(unassignedTicket, admin)).not.toThrow();
+    expect(() => ensureUserCanChangeTicket(ticket, otherAgent)).toThrow(ActionNotAllowedError);
+    expect(() => ensureUserCanChangeTicket(unassignedTicket, otherAgent)).toThrow(
+      ActionNotAllowedError,
+    );
+  });
+
+  it('counts every ticket in the statistics of an Admin and only their own for an agent', () => {
+    expect(getStatisticsScope(admin)).toEqual({ scope: 'ALL_TICKETS' });
+    expect(getStatisticsScope(otherAgent)).toEqual({
+      scope: 'ASSIGNED_TO',
+      assigneeId: otherAgent.id,
+    });
   });
 
   it('blocks comments only while a ticket is Resolved', () => {

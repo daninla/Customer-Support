@@ -1,3 +1,4 @@
+import { ActionNotAllowedError } from '../../../common/domain/access.errors.js';
 import { describe, expect, it, vi } from 'vitest';
 import {
   StatusTransitionNotAllowedError,
@@ -10,9 +11,14 @@ import { ChangeTicketStatusUseCase } from './change-ticket-status.use-case.js';
 
 const agent = { id: 'agent', role: 'SUPPORT_AGENT' } as const;
 
-function setUp(savedTicket: Pick<Ticket, 'status'> | null) {
+const ownAssignee = { id: agent.id, name: 'Agent' };
+
+function setUp(
+  savedTicket: Pick<Ticket, 'status'> | null,
+  assignee: Ticket['assignee'] = ownAssignee,
+) {
   const ticketRepository = {
-    findVisibleToUser: vi.fn().mockResolvedValue(savedTicket),
+    findById: vi.fn().mockResolvedValue(savedTicket && { ...savedTicket, assignee }),
     changeStatusAndLogActivity: vi.fn().mockResolvedValue({ status: 'IN_PROGRESS' }),
   };
   const useCase = new ChangeTicketStatusUseCase(ticketRepository as unknown as TicketRepository);
@@ -43,12 +49,12 @@ describe('changing the status of a ticket', () => {
   it('saves nothing when the ticket already has the status, even with a stale expectation', async () => {
     const { ticketRepository, useCase } = setUp({ status: 'IN_PROGRESS' });
 
-    await expect(useCase.execute(startProgress)).resolves.toEqual({ status: 'IN_PROGRESS' });
+    await expect(useCase.execute(startProgress)).resolves.toMatchObject({ status: 'IN_PROGRESS' });
     expect(ticketRepository.changeStatusAndLogActivity).not.toHaveBeenCalled();
   });
 
   it.each([
-    ['the ticket is not visible', null, TicketNotFoundError],
+    ['the ticket does not exist', null, TicketNotFoundError],
     ['somebody changed it meanwhile', { status: 'CLOSED' } as const, TicketChangedMeanwhileError],
   ])('saves nothing when %s', async (_reason, savedTicket, expectedError) => {
     const { ticketRepository, useCase } = setUp(savedTicket);
@@ -56,6 +62,16 @@ describe('changing the status of a ticket', () => {
     await expect(useCase.execute(startProgress)).rejects.toThrow(expectedError);
     expect(ticketRepository.changeStatusAndLogActivity).not.toHaveBeenCalled();
   });
+
+  it.each(['OPEN', 'IN_PROGRESS', 'CLOSED'] as const)(
+    "refuses to change another agent's %s ticket and saves nothing",
+    async (status) => {
+      const { ticketRepository, useCase } = setUp({ status }, { id: 'other', name: 'Other' });
+
+      await expect(useCase.execute(startProgress)).rejects.toThrow(ActionNotAllowedError);
+      expect(ticketRepository.changeStatusAndLogActivity).not.toHaveBeenCalled();
+    },
+  );
 
   it('saves nothing when the transition is not allowed', async () => {
     const { ticketRepository, useCase } = setUp({ status: 'OPEN' });

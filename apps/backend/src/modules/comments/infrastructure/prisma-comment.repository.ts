@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { lockTicketRow } from '../../../database/lock-ticket-row.js';
-import { onlyTicketsVisibleTo } from '../../../database/only-tickets-visible-to.js';
 import { PrismaService } from '../../../database/prisma.service.js';
 import type { Prisma } from '../../../generated/client.js';
-import { ensureStatusAcceptsComments } from '../../tickets/domain/ticket-permissions.js';
+import {
+  ensureStatusAcceptsComments,
+  ensureUserCanChangeTicket,
+} from '../../tickets/domain/ticket-permissions.js';
 import { TicketNotFoundError } from '../../tickets/domain/ticket.errors.js';
 import type { Comment } from '../domain/comment.js';
 import type { CommentRepository, NewComment } from '../domain/comment.repository.js';
@@ -30,12 +32,13 @@ export class PrismaCommentRepository implements CommentRepository {
   addAndLogActivity({ ticketId, body, author }: NewComment): Promise<Comment> {
     return this.prisma.$transaction(async (transaction) => {
       await lockTicketRow(transaction, ticketId);
-      // Read after the lock, so that the status cannot change before the comment is saved.
-      const lockedTicket = await transaction.ticket.findFirst({
-        where: { AND: [{ id: ticketId }, onlyTicketsVisibleTo(author)] },
-        select: { status: true },
+      // Read after the lock, so that the assignee and status cannot change before the comment is saved.
+      const lockedTicket = await transaction.ticket.findUnique({
+        where: { id: ticketId },
+        select: { status: true, assignee: { select: { id: true, name: true } } },
       });
       if (!lockedTicket) throw new TicketNotFoundError();
+      ensureUserCanChangeTicket(lockedTicket, author);
       ensureStatusAcceptsComments(lockedTicket.status);
 
       const commentedAt = new Date();

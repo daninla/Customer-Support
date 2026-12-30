@@ -6,7 +6,7 @@ What the product does. Requirements marked **[A]** come from the assessment. Req
 
 | Action | Admin | Support Agent |
 |---|---|---|
-| See tickets | All | Only tickets assigned to them [+] |
+| See tickets, their comments and history | All | All, read-only for tickets not assigned to them [+] |
 | Create a ticket | Yes, assignee optional | Yes, assigned to themselves automatically [+] |
 | Edit a ticket | All | Only assigned to them [A] |
 | Change status | Any status to any other [+] | Only the transitions in section 3 [+] |
@@ -16,7 +16,7 @@ What the product does. Requirements marked **[A]** come from the assessment. Req
 | Delete a ticket | Yes [A] | No |
 | Manage users and see the team page | Yes [+] | No |
 
-A ticket that an agent may not see behaves as if it does not exist: the API answers 404, not 403. When an Admin reassigns a ticket, the previous agent loses access to it.
+An agent who tries to change or comment on a ticket assigned to someone else gets 403. When an Admin reassigns a ticket, the previous agent can still read it but no longer change it. The tickets page gives an agent two tabs: "My tickets" (default) and "All tickets".
 
 ## 2. Tickets
 
@@ -80,7 +80,7 @@ Email, password, quick sign-in buttons.
 - Table with filters, search, sorting and pagination; everything is kept in the URL. [A]
 - Switch between table and Kanban board. [+]
 - Board: one column per status, 20 tickets per column with "Show more", dragging changes status and only allowed columns accept the drop. [+]
-- The assignee filter is shown to Admins only, because an agent sees only their own tickets.
+- The assignee filter is shown to Admins only; an agent switches between the "My tickets" and "All tickets" tabs.
 
 ### Ticket page
 A separate page with its own URL: description and comments on the left, details and activity history on the right. Status, priority and assignee can be changed here. [A][+]

@@ -5,7 +5,7 @@ import {
   type AgentWorkloadListResponse,
 } from '@support-desk/shared';
 import type { CurrentUser } from '../../../common/domain/current-user.js';
-import { onlyTicketsVisibleTo } from '../../../database/only-tickets-visible-to.js';
+import { onlyTicketsCountedFor } from '../../../database/only-tickets-counted-for.js';
 import { PrismaService } from '../../../database/prisma.service.js';
 import type { Prisma } from '../../../generated/client.js';
 import type { RecentActivityEntry } from '../domain/recent-activity.js';
@@ -37,7 +37,7 @@ export class PrismaStatsRepository implements StatsRepository {
   async countByStatus(user: CurrentUser): Promise<CountByStatus> {
     const groups = await this.prisma.ticket.groupBy({
       by: ['status'],
-      where: onlyTicketsVisibleTo(user),
+      where: onlyTicketsCountedFor(user),
       _count: { _all: true },
     });
     return countForEveryValue(
@@ -49,7 +49,7 @@ export class PrismaStatsRepository implements StatsRepository {
   async countByPriority(user: CurrentUser): Promise<CountByPriority> {
     const groups = await this.prisma.ticket.groupBy({
       by: ['priority'],
-      where: onlyTicketsVisibleTo(user),
+      where: onlyTicketsCountedFor(user),
       _count: { _all: true },
     });
     return countForEveryValue(
@@ -62,7 +62,7 @@ export class PrismaStatsRepository implements StatsRepository {
     return this.prisma.ticket.count({
       where: {
         AND: [
-          onlyTicketsVisibleTo(user),
+          onlyTicketsCountedFor(user),
           { assigneeId: null, status: { in: [...ACTIVE_STATUSES] } },
         ],
       },
@@ -71,7 +71,7 @@ export class PrismaStatsRepository implements StatsRepository {
 
   async findCreationMomentsSince(since: Date, user: CurrentUser): Promise<Date[]> {
     const tickets = await this.prisma.ticket.findMany({
-      where: { AND: [onlyTicketsVisibleTo(user), { createdAt: { gte: since } }] },
+      where: { AND: [onlyTicketsCountedFor(user), { createdAt: { gte: since } }] },
       select: { createdAt: true },
     });
     return tickets.map((ticket) => ticket.createdAt);
@@ -86,7 +86,7 @@ export class PrismaStatsRepository implements StatsRepository {
     const tickets = await this.prisma.ticket.findMany({
       where: {
         AND: [
-          onlyTicketsVisibleTo(user),
+          onlyTicketsCountedFor(user),
           {
             status: { in: [...STATUSES_THAT_COUNT_AS_RESOLVED] },
             activityEntries: { some: { ...isMoveToResolved, createdAt: { gte: since } } },
@@ -107,7 +107,7 @@ export class PrismaStatsRepository implements StatsRepository {
 
   findRecentActivity(limit: number, user: CurrentUser): Promise<RecentActivityEntry[]> {
     return this.prisma.activityEntry.findMany({
-      where: { ticket: onlyTicketsVisibleTo(user) },
+      where: { ticket: onlyTicketsCountedFor(user) },
       select: {
         id: true,
         type: true,

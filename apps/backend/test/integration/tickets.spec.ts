@@ -328,8 +328,10 @@ describe('tickets', () => {
 
       await patch(`${id}/assignee`, { assigneeId: otherAgentId }).expect(200);
 
-      await api().get(`/api/tickets/${id}`).set('Cookie', agentCookie).expect(404);
-      await api().get(`/api/tickets/${id}`).set('Cookie', otherAgentCookie).expect(200);
+      const previous = await api().get(`/api/tickets/${id}`).set('Cookie', agentCookie).expect(200);
+      expect(previous.body.permissions).toMatchObject({ canEdit: false, canComment: false });
+      await patch(id, { title: 'Still mine' }, agentCookie).expect(403);
+      await patch(id, { title: 'Mine now' }, otherAgentCookie).expect(200);
     });
 
     it('rejects an Admin or an unknown user as assignee', async () => {
@@ -379,37 +381,51 @@ describe('tickets', () => {
   });
 
   describe("another agent's ticket", () => {
-    it('does not exist for reading, editing, status or the list', async () => {
+    it('can be read, with nothing allowed on it', async () => {
       const { id } = await createTicket({ assigneeId: otherAgentId });
 
+      const response = await api().get(`/api/tickets/${id}`).set('Cookie', agentCookie).expect(200);
+      const list = await api().get('/api/tickets').set('Cookie', agentCookie).expect(200);
+
+      const readOnly = {
+        allowedNextStatuses: [],
+        permissions: { canEdit: false, canAssign: false, canDelete: false, canComment: false },
+      };
+      expect(ticketSchema.parse(response.body)).toMatchObject(readOnly);
+      expect(ticketPageSchema.parse(list.body).items).toMatchObject([{ id, ...readOnly }]);
+    });
+
+    it('cannot be edited or moved by an agent, and nothing is saved', async () => {
+      const { id } = await createTicket({ assigneeId: otherAgentId });
+      const changeStatus = (status: string, expectedCurrentStatus: string) =>
+        patch(`${id}/status`, { status, expectedCurrentStatus }, agentCookie);
+
       const responses = await Promise.all([
-        api().get(`/api/tickets/${id}`).set('Cookie', agentCookie),
         patch(id, { title: 'Mine now' }, agentCookie),
-        patch(
-          `${id}/status`,
-          { status: 'IN_PROGRESS', expectedCurrentStatus: 'OPEN' },
-          agentCookie,
-        ),
-        // Even a stale request must not reveal the ticket.
-        patch(`${id}/status`, { status: 'OPEN', expectedCurrentStatus: 'CLOSED' }, agentCookie),
+        // Changes that would save nothing are refused all the same.
+        patch(id, { title: newTicket.title }, agentCookie),
+        changeStatus('IN_PROGRESS', 'OPEN'),
+        changeStatus('OPEN', 'CLOSED'),
+        changeStatus('CLOSED', 'RESOLVED'),
       ]);
 
       for (const response of responses) {
-        expect(response.status).toBe(404);
-        expect(response.body).toMatchObject({ code: 'TICKET_NOT_FOUND', details: null });
+        expect(response.status).toBe(403);
+        expect(response.body).toMatchObject({ code: 'ACTION_NOT_ALLOWED', details: null });
       }
-      expect(await listTitles('', agentCookie)).toEqual([]);
       expect(await readTicket(id)).toMatchObject({ title: newTicket.title, status: 'OPEN' });
       expect(await readChanges(id)).toEqual([]);
     });
 
-    it('cannot be listed by filtering on its assignee or on unassigned tickets', async () => {
-      await createTicket({ assigneeId: otherAgentId });
-      await createTicket();
+    it('is listed by filtering on its assignee, apart from "My tickets"', async () => {
+      await createTicket({ title: 'Theirs', assigneeId: otherAgentId });
+      await createTicket({ title: 'Mine', assigneeId: agentId });
+      await createTicket({ title: 'Nobody' });
 
-      expect(await listTitles(`assigneeId=${otherAgentId}`, agentCookie)).toEqual([]);
-      expect(await listTitles('assigneeId=unassigned', agentCookie)).toEqual([]);
-      expect(await listTitles('search=invoices', agentCookie)).toEqual([]);
+      expect(await listTitles('', agentCookie)).toEqual(['Nobody', 'Mine', 'Theirs']);
+      expect(await listTitles(`assigneeId=${otherAgentId}`, agentCookie)).toEqual(['Theirs']);
+      expect(await listTitles('assigneeId=unassigned', agentCookie)).toEqual(['Nobody']);
+      expect(await listTitles(`assigneeId=${agentId}`, agentCookie)).toEqual(['Mine']);
     });
   });
 
@@ -481,8 +497,8 @@ describe('tickets', () => {
       expect(page.items.map((ticket) => ticket.title)).toEqual(['Delta']);
     });
 
-    it('shows an agent only their own tickets', async () => {
-      expect(await listTitles('', agentCookie)).toEqual(['Delta', 'Alpha']);
+    it('shows an agent their own tickets when filtered on themselves', async () => {
+      expect(await listTitles(`assigneeId=${agentId}`, agentCookie)).toEqual(['Delta', 'Alpha']);
     });
 
     it('does not fail on extreme parameters', async () => {

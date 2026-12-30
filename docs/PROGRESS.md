@@ -2,8 +2,8 @@
 
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
-**Current stage:** Checkpoint 2
-**Waiting for the user:** review of the first screens
+**Current stage:** 7, Ticket page and forms
+**Waiting for the user:** nothing
 
 | Stage | Status |
 |---|---|
@@ -15,8 +15,8 @@ The lead agent updates this file after every stage. Write only what was actually
 | 4 Tickets API | Done |
 | 5 Comments, activity and statistics API | Done, reviewed |
 | 6 First screens | Done |
-| Checkpoint 2 | Waiting for the user |
-| 7 Ticket page and forms | Not started |
+| Checkpoint 2 | Approved |
+| 7 Ticket page and forms | In progress |
 | 8 Kanban board | Not started |
 | 9 Dashboard and team | Not started |
 | 10 E2E and final review | Not started |

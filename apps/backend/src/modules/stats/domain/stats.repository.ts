@@ -5,7 +5,7 @@ import type { CountByPriority, CountByStatus } from './ticket-counts.js';
 
 export const STATS_REPOSITORY = Symbol('StatsRepository');
 
-/** Every method that takes a user counts only the tickets that user may see. */
+/** Every method that takes a user counts only the tickets in that user's statistics scope. */
 export interface StatsRepository {
   countByStatus(user: CurrentUser): Promise<CountByStatus>;
   countByPriority(user: CurrentUser): Promise<CountByPriority>;

@@ -12,7 +12,7 @@ export type CountByStatus = Record<TicketStatus, number>;
 export type CountByPriority = Record<TicketPriority, number>;
 
 /**
- * The numbers for the dashboard cards. All counts cover the tickets the user may see, so for
+ * The numbers for the dashboard cards. All counts cover the user's statistics scope, so for
  * an agent the active ones are exactly those "assigned to me".
  */
 export function summarizeTicketCounts(

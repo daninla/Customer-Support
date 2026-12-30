@@ -45,7 +45,7 @@ src/
   common/                 current-user decorator, guards, exception filter, Zod pipe
     domain/               DomainError and the CurrentUser type, plain TypeScript
   config/                 environment variables validated at start
-  database/               PrismaService and the two Prisma fragments repositories share: ticket row lock, visibility filter
+  database/               PrismaService and the two Prisma fragments repositories share: ticket row lock, filter of the tickets statistics count
   modules/
     auth/  users/  tickets/  comments/  activity/  stats/
 ```
@@ -86,7 +86,7 @@ modules/tickets/
 - `domain` is plain TypeScript: functions and types, no NestJS, no Prisma.
 - `application` depends on the repository interface, never on the Prisma class. The module file connects the two.
 - A module uses another module only through what that module exports: a use case, a repository token, or its `domain` types and rules.
-- Which tickets a user may see is one rule in `tickets/domain/ticket-permissions.ts`. Every repository that filters tickets (`tickets`, `stats`) builds its query from it. `comments` and `activity` first load the ticket through the exported ticket repository.
+- Who may change a ticket, and whose tickets statistics count, are rules in `tickets/domain/ticket-permissions.ts`; repositories build their queries from them.
 - Whether a ticket accepts comments is one `domain` function, used both for `canComment` and by the repository inside the locked transaction.
 - A small module may leave a folder out if it would be empty. Do not create placeholder files.
 
@@ -97,7 +97,7 @@ Generic ports and adapters, CQRS, event buses, domain events, aggregates, value-
 
 1. `AuthGuard` reads the cookie, verifies the JWT and puts the current user on the request.
 2. `TicketsController` validates the body with the shared schema and calls `ChangeTicketStatusUseCase`.
-3. The use case loads the ticket **as visible to this user**; nothing found means `TicketNotFoundError`.
+3. The use case loads the ticket; nothing found means `TicketNotFoundError`. A ticket assigned to someone else is refused with `ActionNotAllowedError`.
 4. `ensureStatusTransitionIsAllowed` from `domain` checks the rule.
 5. The repository saves the new status and the activity entry in one transaction, only if the status is still the one that was read.
 6. The mapper builds the response. `DomainErrorFilter` turns any domain error into the common error format.

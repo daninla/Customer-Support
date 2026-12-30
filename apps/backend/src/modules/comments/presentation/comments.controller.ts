@@ -28,9 +28,8 @@ export class CommentsController {
   @Get()
   async listComments(
     @Param(ticketIdParams) { ticketId }: TicketIdParams,
-    @SignedInUser() currentUser: CurrentUser,
   ): Promise<CommentResponse[]> {
-    const comments = await this.listCommentsUseCase.execute(ticketId, currentUser);
+    const comments = await this.listCommentsUseCase.execute(ticketId);
     return comments.map(toCommentResponse);
   }
 

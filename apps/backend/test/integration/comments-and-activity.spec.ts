@@ -172,17 +172,39 @@ describe('comments and activity', () => {
     expect(history.map((entry) => entry.newValue)).toEqual(expectedOrder);
   });
 
-  it('answers 404 to an agent who may not see the ticket', async () => {
+  it("lets an agent read the comments and history of another agent's ticket", async () => {
     const ticket = await saveTicketOfAgent();
+    await postComment(ticket.id, 'Looking into it.').expect(201);
+
+    const comments = await get(`${ticket.id}/comments`, otherAgentCookie).expect(200);
+    const history = await get(`${ticket.id}/activity`, otherAgentCookie).expect(200);
+
+    expect(commentListSchema.parse(comments.body)).toHaveLength(1);
+    expect(activityEntryListSchema.parse(history.body)).toHaveLength(1);
+  });
+
+  it.each(['OPEN', 'RESOLVED'] as const)(
+    "refuses a comment on another agent's %s ticket and saves nothing",
+    async (status) => {
+      const ticket = await saveTicketOfAgent(status);
+
+      const response = await postComment(ticket.id, 'Not mine.', otherAgentCookie).expect(403);
+
+      expect(apiErrorSchema.parse(response.body).code).toBe('ACTION_NOT_ALLOWED');
+      await expectNothingSaved(ticket.id);
+    },
+  );
+
+  it('answers 404 for a ticket that does not exist', async () => {
+    const unknownId = '00000000-0000-4000-8000-000000000000';
 
     for (const response of [
-      await get(`${ticket.id}/comments`, otherAgentCookie),
-      await get(`${ticket.id}/activity`, otherAgentCookie),
-      await postComment(ticket.id, 'Not mine.', otherAgentCookie),
+      await get(`${unknownId}/comments`),
+      await get(`${unknownId}/activity`),
+      await postComment(unknownId, 'Hello.'),
     ]) {
       expect(response.status).toBe(404);
       expect(apiErrorSchema.parse(response.body).code).toBe('TICKET_NOT_FOUND');
     }
-    await expectNothingSaved(ticket.id);
   });
 });

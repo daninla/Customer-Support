@@ -62,7 +62,7 @@ export class TicketsController {
     @Query(new ZodValidationPipe(listTicketsQuerySchema)) query: ListTicketsQuery,
     @SignedInUser() currentUser: CurrentUser,
   ): Promise<TicketPageResponse> {
-    const { tickets, totalCount } = await this.listTicketsUseCase.execute(query, currentUser);
+    const { tickets, totalCount } = await this.listTicketsUseCase.execute(query);
     return {
       items: tickets.map((ticket) => toTicketResponse(ticket, currentUser)),
       page: query.page,
@@ -77,7 +77,7 @@ export class TicketsController {
     @Param(ticketIdParams) { ticketId }: TicketIdParams,
     @SignedInUser() currentUser: CurrentUser,
   ): Promise<TicketResponse> {
-    const ticket = await this.getTicketUseCase.execute(ticketId, currentUser);
+    const ticket = await this.getTicketUseCase.execute(ticketId);
     return toTicketResponse(ticket, currentUser);
   }
 

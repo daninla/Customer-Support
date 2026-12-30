@@ -58,7 +58,7 @@ export function ensureStatusTransitionIsAllowed(
 export const TICKET_REPOSITORY = Symbol('TicketRepository');
 
 export interface TicketRepository {
-  findVisibleToUser(ticketId: string, user: CurrentUser): Promise<Ticket | null>;
+  findById(ticketId: string, user: CurrentUser): Promise<Ticket | null>;
   changeStatusAndLogActivity(change: TicketStatusChange): Promise<Ticket>;
 }
 ```
@@ -66,7 +66,7 @@ export interface TicketRepository {
 - Methods are named after what the scenario needs, not after SQL.
 - They take and return domain types. Prisma types never leave `infrastructure`.
 - One method owns the whole transaction. Do not pass a transaction object through `application`.
-- The visibility filter for a user is written once per repository and used by every read.
+- Every user reads every ticket; changing one is checked by `domain` permissions. Statistics filter by the assignee.
 
 ## Application: one scenario, one `execute`
 
@@ -79,7 +79,7 @@ export class ChangeTicketStatusUseCase {
   ) {}
 
   async execute({ ticketId, requestedStatus, currentUser }: ChangeTicketStatusCommand): Promise<Ticket> {
-    const ticket = await this.ticketRepository.findVisibleToUser(ticketId, currentUser);
+    const ticket = await this.ticketRepository.findById(ticketId, currentUser);
     if (!ticket) throw new TicketNotFoundError();
     if (ticket.status === requestedStatus) return ticket;
 

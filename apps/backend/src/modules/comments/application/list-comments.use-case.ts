@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { CurrentUser } from '../../../common/domain/current-user.js';
 import { TicketNotFoundError } from '../../tickets/domain/ticket.errors.js';
 import {
   TICKET_REPOSITORY,
@@ -15,8 +14,8 @@ export class ListCommentsUseCase {
     @Inject(COMMENT_REPOSITORY) private readonly commentRepository: CommentRepository,
   ) {}
 
-  async execute(ticketId: string, currentUser: CurrentUser): Promise<Comment[]> {
-    const ticket = await this.ticketRepository.findVisibleToUser(ticketId, currentUser);
+  async execute(ticketId: string): Promise<Comment[]> {
+    const ticket = await this.ticketRepository.findById(ticketId);
     if (!ticket) throw new TicketNotFoundError();
     return this.commentRepository.findAllOfTicket(ticketId);
   }

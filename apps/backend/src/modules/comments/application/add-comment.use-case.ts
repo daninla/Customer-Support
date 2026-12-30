@@ -11,7 +11,7 @@ export class AddCommentUseCase {
   constructor(@Inject(COMMENT_REPOSITORY) private readonly commentRepository: CommentRepository) {}
 
   execute(newComment: NewComment): Promise<Comment> {
-    // Visibility and status are checked by the repository, while the ticket is locked.
+    // Permission and status are checked by the repository, while the ticket is locked.
     return this.commentRepository.addAndLogActivity(newComment);
   }
 }

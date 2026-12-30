@@ -28,16 +28,13 @@ export interface TicketAssignment {
 }
 
 /**
- * Every change locks the ticket, throws `TicketNotFoundError` when the user may not see it,
- * and saves its activity entries together with the change. A change to the value the ticket
- * already has saves nothing.
+ * Every change locks the ticket, throws `TicketNotFoundError` when it does not exist and
+ * `ActionNotAllowedError` when the user may not change it, and saves its activity entries
+ * together with the change. A change to the value the ticket already has saves nothing.
  */
 export interface TicketRepository {
-  findPageVisibleToUser(
-    query: ListTicketsQuery,
-    user: CurrentUser,
-  ): Promise<{ tickets: Ticket[]; totalCount: number }>;
-  findVisibleToUser(ticketId: string, user: CurrentUser): Promise<Ticket | null>;
+  findPage(query: ListTicketsQuery): Promise<{ tickets: Ticket[]; totalCount: number }>;
+  findById(ticketId: string): Promise<Ticket | null>;
   createAndLogActivity(newTicket: NewTicket, createdBy: CurrentUser): Promise<Ticket>;
   updateDetailsAndLogActivity(change: TicketDetailsChange): Promise<Ticket>;
   /** Throws `TicketChangedMeanwhileError` when the status is no longer `previousStatus`. */

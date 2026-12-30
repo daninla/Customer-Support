@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import type { ListTicketsQuery } from '@support-desk/shared';
 import type { CurrentUser } from '../../../common/domain/current-user.js';
 import { lockTicketRow } from '../../../database/lock-ticket-row.js';
-import { onlyTicketsVisibleTo } from '../../../database/only-tickets-visible-to.js';
 import { PrismaService } from '../../../database/prisma.service.js';
 import { Prisma } from '../../../generated/client.js';
+import { ensureUserCanChangeTicket } from '../domain/ticket-permissions.js';
 import { describeDetailsChange, type NewActivityEntry } from '../domain/ticket-activity.js';
 import { TicketChangedMeanwhileError, TicketNotFoundError } from '../domain/ticket.errors.js';
 import type {
@@ -59,9 +59,8 @@ function onlyTicketsMatching({
 export class PrismaTicketRepository implements TicketRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findPageVisibleToUser(query: ListTicketsQuery, user: CurrentUser) {
-    // `AND` keeps both conditions: a filter by assignee must never replace the visibility rule.
-    const where = { AND: [onlyTicketsVisibleTo(user), onlyTicketsMatching(query)] };
+  async findPage(query: ListTicketsQuery) {
+    const where = onlyTicketsMatching(query);
 
     const [tickets, totalCount] = await this.prisma.$transaction([
       this.prisma.ticket.findMany({
@@ -77,9 +76,9 @@ export class PrismaTicketRepository implements TicketRepository {
     return { tickets, totalCount };
   }
 
-  findVisibleToUser(ticketId: string, user: CurrentUser): Promise<Ticket | null> {
-    return this.prisma.ticket.findFirst({
-      where: { AND: [{ id: ticketId }, onlyTicketsVisibleTo(user)] },
+  findById(ticketId: string): Promise<Ticket | null> {
+    return this.prisma.ticket.findUnique({
+      where: { id: ticketId },
       select: TICKET_FIELDS,
     });
   }
@@ -167,11 +166,12 @@ export class PrismaTicketRepository implements TicketRepository {
     return this.prisma.$transaction(async (transaction) => {
       await lockTicketRow(transaction, ticketId);
       // Read after the lock, so that these values cannot be out of date.
-      const lockedTicket = await transaction.ticket.findFirst({
-        where: { AND: [{ id: ticketId }, onlyTicketsVisibleTo(user)] },
+      const lockedTicket = await transaction.ticket.findUnique({
+        where: { id: ticketId },
         select: TICKET_FIELDS,
       });
       if (!lockedTicket) throw new TicketNotFoundError();
+      ensureUserCanChangeTicket(lockedTicket, user);
 
       return change(transaction, lockedTicket);
     });

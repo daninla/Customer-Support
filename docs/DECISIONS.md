@@ -47,6 +47,7 @@ To deviate from an approved decision, add a new Proposed row, explain why, and a
 | A36 | Every API error, including unknown routes, uses the common error format | New codes are added to the contract |
 | A37 | Keep the `PasswordHasher` interface | Layer rules stay without exceptions |
 | A38 | Test-driven from stage 6 on and for every later fix: write the test, see it fail, write the code, move on only when all tests are green | The owner's request, 2026-12-30 |
+| A39 | Replaces A11: a Support Agent reads every ticket, with its comments and history, but changes and comments only on tickets assigned to them; other attempts answer 403. The tickets page has "My tickets" (default) and "All tickets" tabs. Dashboard and statistics stay limited to their own tickets | The owner's change, 2026-12-30 |
 
 ## Approved at checkpoint 1
 

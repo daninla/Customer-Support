@@ -172,7 +172,7 @@ describe('statistics', () => {
       .expect(400);
   });
 
-  it('shows the 10 newest entries of visible tickets only', async () => {
+  it('shows the 10 newest entries of their own tickets only', async () => {
     const ownTicket = await saveTicket({
       resolvedDaysAgo: Array.from({ length: 11 }, (_, daysAgo) => daysAgo + 1),
     });
