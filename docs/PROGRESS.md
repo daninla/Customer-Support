@@ -3,7 +3,7 @@
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
 **Current stage:** Complete
-**Waiting for the user:** P19-P21 in `DECISIONS.md`
+**Waiting for the user:** nothing
 
 | Stage | Status |
 |---|---|

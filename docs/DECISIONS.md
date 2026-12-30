@@ -73,11 +73,11 @@ The "Alternative" column lists what was rejected.
 | P17 | Creating a ticket with an assignee logs only `TICKET_CREATED` | Also log `ASSIGNEE_CHANGED` |
 | P18 | The board view hides and ignores the status filter | The filter leaves only that column |
 
-## Open: asked at completion, not answered
+## Approved at completion
 
-The application currently does what the second column says.
+The owner kept the current behaviour. The "Alternative" column lists what was rejected.
 
-| # | Proposal | Alternative |
+| # | Decision | Alternative |
 |---|---|---|
 | P19 | Concurrent edits of fields other than status: the last write wins | Detect the conflict and answer 409 |
 | P20 | Emails with a non-Latin domain are rejected | Accept them |
