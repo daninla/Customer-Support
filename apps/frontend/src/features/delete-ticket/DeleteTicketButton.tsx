@@ -18,13 +18,20 @@ import {
 } from '@/shared/ui/alert-dialog';
 import { Button } from '@/shared/ui/button';
 
-export function DeleteTicketButton({ ticket }: { ticket: TicketResponse }) {
+interface DeleteTicketButtonProps {
+  ticket: TicketResponse;
+  /** Called before leaving, so that the page can drop what would make it ask to stay. */
+  onDeleted: () => void;
+}
+
+export function DeleteTicketButton({ ticket, onDeleted }: DeleteTicketButtonProps) {
   const { mutateAsync: deleteTicket, isPending, forgetDeletedTicket } = useDeleteTicket(ticket.id);
   const navigate = useNavigate();
   const ticketNumber = formatTicketNumber(ticket.number);
 
   const deleteAndLeave = async () => {
     await deleteTicket();
+    onDeleted();
     await navigate('/tickets', { replace: true });
     forgetDeletedTicket();
     toast.success(`Ticket ${ticketNumber} deleted`);

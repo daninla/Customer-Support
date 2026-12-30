@@ -34,7 +34,7 @@ Vitest and Testing Library. Replace the network under axios, not the hooks. Test
 ## E2E
 Playwright against a separate, freshly seeded database:
 1. Admin signs in, creates a ticket, assigns it to an agent, sees it in the table, and later deletes it.
-2. The agent signs in, sees only their own tickets, moves the ticket to In Progress and Resolved, cannot comment, reopens it, comments, and sees the whole history in order.
+2. The agent signs in, sees their own tickets under "My tickets" and reads others under "All tickets", moves the ticket to In Progress and Resolved, cannot comment, reopens it, comments, and sees the whole history in order.
 3. The agent moves a card on the board; a forbidden column does not accept it.
 
 Use role and label locators and auto-waiting assertions. No fixed delays. Tests do not depend on each other's order.

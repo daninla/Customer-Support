@@ -2,12 +2,18 @@ import type { TicketResponse } from '@support-desk/shared';
 import { LockIcon } from 'lucide-react';
 import { CommentList } from '@/entities/comment/CommentList';
 import { AddCommentForm } from '@/features/add-comment/AddCommentForm';
+import type { CommentDraft } from '@/features/add-comment/useCommentDraft';
 import { ReopenTicketButton } from '@/features/change-ticket-status/ReopenTicketButton';
 import { useTicketComments } from '@/services/comment.service';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { LoadedSection } from '@/shared/ui/LoadedSection';
 
-export function TicketComments({ ticket }: { ticket: TicketResponse }) {
+interface TicketCommentsProps {
+  ticket: TicketResponse;
+  draft: CommentDraft;
+}
+
+export function TicketComments({ ticket, draft }: TicketCommentsProps) {
   const comments = useTicketComments(ticket.id);
   // Somebody who may not edit the ticket is told so at the top of the page instead.
   const isWaitingForReopening =
@@ -29,7 +35,7 @@ export function TicketComments({ ticket }: { ticket: TicketResponse }) {
           </AlertDescription>
         </Alert>
       )}
-      <AddCommentForm ticket={ticket} />
+      <AddCommentForm ticket={ticket} draft={draft} />
     </section>
   );
 }

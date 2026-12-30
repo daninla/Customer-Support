@@ -3,11 +3,13 @@ import { EyeIcon, PencilIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { formatTicketNumber } from '@/entities/ticket/ticket-number';
+import { useCommentDraft } from '@/features/add-comment/useCommentDraft';
 import { DeleteTicketButton } from '@/features/delete-ticket/DeleteTicketButton';
 import { useIsMobile } from '@/shared/lib/use-mobile';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
+import { UnsavedChangesWarning } from '@/shared/ui/UnsavedChangesWarning';
 import { TicketComments } from './TicketComments';
 import { TicketHistory } from './TicketHistory';
 import { TicketProperties } from './TicketProperties';
@@ -16,6 +18,7 @@ export function TicketView({ ticket }: { ticket: TicketResponse }) {
   const isPhone = useIsMobile();
   const [shownTabOnPhone, setShownTabOnPhone] = useState('comments');
   const { canEdit, canDelete } = ticket.permissions;
+  const commentDraft = useCommentDraft(ticket);
 
   const header = (
     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -34,7 +37,7 @@ export function TicketView({ ticket }: { ticket: TicketResponse }) {
             </Link>
           </Button>
         )}
-        {canDelete && <DeleteTicketButton ticket={ticket} />}
+        {canDelete && <DeleteTicketButton ticket={ticket} onDeleted={commentDraft.abandon} />}
       </div>
     </div>
   );
@@ -48,6 +51,9 @@ export function TicketView({ ticket }: { ticket: TicketResponse }) {
   );
   const description = <p className="wrap-anywhere whitespace-pre-wrap">{ticket.description}</p>;
 
+  // Both layouts end with it: the draft is at risk in either.
+  const leaveWarning = <UnsavedChangesWarning hasUnsavedChanges={commentDraft.hasUnsentText} />;
+
   if (isPhone) {
     return (
       <div className="flex flex-col gap-4">
@@ -60,14 +66,14 @@ export function TicketView({ ticket }: { ticket: TicketResponse }) {
             <TabsTrigger value="comments">Comments</TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
           </TabsList>
-          {/* Kept mounted so that a half-written comment survives a look at the history. */}
-          <TabsContent value="comments" forceMount hidden={shownTabOnPhone !== 'comments'}>
-            <TicketComments ticket={ticket} />
+          <TabsContent value="comments">
+            <TicketComments ticket={ticket} draft={commentDraft} />
           </TabsContent>
           <TabsContent value="history">
             <TicketHistory ticketId={ticket.id} />
           </TabsContent>
         </Tabs>
+        {leaveWarning}
       </div>
     );
   }
@@ -79,13 +85,14 @@ export function TicketView({ ticket }: { ticket: TicketResponse }) {
       <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           {description}
-          <TicketComments ticket={ticket} />
+          <TicketComments ticket={ticket} draft={commentDraft} />
         </div>
         <div className="flex flex-col gap-6">
           <TicketProperties ticket={ticket} />
           <TicketHistory ticketId={ticket.id} />
         </div>
       </div>
+      {leaveWarning}
     </div>
   );
 }

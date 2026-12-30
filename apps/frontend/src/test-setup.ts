@@ -17,8 +17,11 @@ beforeEach(() => {
     return {
       media: query,
       matches: maximumWidth !== undefined && window.innerWidth <= Number(maximumWidth),
-      addEventListener: () => {},
-      removeEventListener: () => {},
+      // A test changes the width and fires `resize`, as a browser would on a narrower window.
+      addEventListener: (_type: string, notify: () => void) =>
+        window.addEventListener('resize', notify),
+      removeEventListener: (_type: string, notify: () => void) =>
+        window.removeEventListener('resize', notify),
     };
   });
   Element.prototype.scrollIntoView = () => {};

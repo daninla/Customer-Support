@@ -12,7 +12,8 @@ export function RequireSignedInUser() {
 
   if (currentUser && currentUser.id !== lastSignedInUserId) setLastSignedInUserId(currentUser.id);
 
-  if (currentUser) return <Outlet />;
+  // Keyed by the user, so that nothing a page holds on screen or in state outlives a change of user.
+  if (currentUser) return <Outlet key={currentUser.id} />;
 
   if (currentUser === null) {
     // The sign-in page returns here, but not if a different person signs in next.

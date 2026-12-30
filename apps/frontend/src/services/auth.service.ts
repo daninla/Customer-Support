@@ -8,19 +8,34 @@ export const authKeys = {
   currentUser: () => [...authKeys.all, 'current-user'] as const,
 };
 
+async function fetchSignedInUser(signal: AbortSignal): Promise<CurrentUserResponse | null> {
+  try {
+    return await request<CurrentUserResponse>({ url: '/auth/me', signal });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
 /** `null` means nobody is signed in; `undefined` means it is not known yet. */
 export function useCurrentUser() {
+  const queryClient = useQueryClient();
+
   return useQuery({
     queryKey: authKeys.currentUser(),
     queryFn: async ({ signal }) => {
-      try {
-        return await request<CurrentUserResponse>({ url: '/auth/me', signal });
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 401) return null;
-        throw error;
+      const previousUser = queryClient.getQueryData<CurrentUserResponse | null>(
+        authKeys.currentUser(),
+      );
+      const currentUser = await fetchSignedInUser(signal);
+      // Somebody signed in or out in another tab, which shares the session cookie with this one.
+      if (previousUser && previousUser.id !== currentUser?.id) {
+        removeDataOfPreviousUser(queryClient);
       }
+      return currentUser;
     },
     staleTime: Infinity,
+    refetchOnWindowFocus: 'always',
   });
 }
 

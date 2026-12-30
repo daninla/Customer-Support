@@ -1,4 +1,5 @@
 import { Controller } from 'react-hook-form';
+import { AgentsLoadFailedAlert } from '@/entities/user/AgentsLoadFailedAlert';
 import { useSupportAgents } from '@/services/user.service';
 import { Field, FieldError, FieldLabel } from '@/shared/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
@@ -9,7 +10,11 @@ const NOBODY = 'unassigned';
 
 /** Render only for an Admin: the list of agents is refused to everybody else. */
 export function AssigneeField({ control }: { control: TicketFormControl }) {
-  const { data: supportAgents = [] } = useSupportAgents();
+  const {
+    data: supportAgents,
+    error: agentsFailure,
+    refetch: loadAgentsAgain,
+  } = useSupportAgents();
 
   return (
     <Controller
@@ -27,13 +32,16 @@ export function AssigneeField({ control }: { control: TicketFormControl }) {
             </SelectTrigger>
             <SelectContent position="popper">
               <SelectItem value={NOBODY}>Unassigned</SelectItem>
-              {supportAgents.map((agent) => (
+              {supportAgents?.map((agent) => (
                 <SelectItem key={agent.id} value={agent.id}>
                   {agent.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          {agentsFailure && !supportAgents && (
+            <AgentsLoadFailedAlert failure={agentsFailure} onRetry={() => void loadAgentsAgain()} />
+          )}
           <FieldError errors={[fieldState.error]} />
         </Field>
       )}

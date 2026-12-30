@@ -15,7 +15,7 @@ export function LoadFailedAlert({ title, description, onRetry }: LoadFailedAlert
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="flex flex-col items-start gap-3">
         {description}
-        <Button variant="outline" size="sm" onClick={onRetry}>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
           Try again
         </Button>
       </AlertDescription>

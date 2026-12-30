@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { RouteObject } from 'react-router';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
+import { RouteErrorPage } from '@/pages/route-error/RouteErrorPage';
 import { SignInPage } from '@/pages/sign-in/SignInPage';
 import { AppLayout } from './layout/AppLayout';
 import { RequireAdmin } from './RequireAdmin';
@@ -27,27 +28,46 @@ const EditTicketPage = lazy(async () => ({
 }));
 
 export const appRoutes: RouteObject[] = [
-  { path: '/sign-in', element: <SignInPage /> },
   {
-    element: <RequireSignedInUser />,
+    errorElement: <RouteErrorPage />,
     children: [
+      { path: '/sign-in', element: <SignInPage /> },
       {
-        element: <AppLayout />,
+        element: <RequireSignedInUser />,
         children: [
-          { index: true, element: <DashboardPage />, handle: { title: 'Dashboard' } },
           {
-            element: <RequireAdmin />,
-            children: [{ path: 'team', element: <TeamPage />, handle: { title: 'Team' } }],
+            element: <AppLayout />,
+            children: [
+              {
+                // Inside the layout, so that the navigation survives a page that fails.
+                errorElement: <RouteErrorPage />,
+                children: [
+                  { index: true, element: <DashboardPage />, handle: { title: 'Dashboard' } },
+                  {
+                    element: <RequireAdmin />,
+                    children: [{ path: 'team', element: <TeamPage />, handle: { title: 'Team' } }],
+                  },
+                  { path: 'tickets', element: <TicketsPage />, handle: { title: 'Tickets' } },
+                  {
+                    path: 'tickets/new',
+                    element: <NewTicketPage />,
+                    handle: { title: 'New ticket' },
+                  },
+                  {
+                    path: 'tickets/:ticketId',
+                    element: <TicketPage />,
+                    handle: { title: 'Ticket' },
+                  },
+                  {
+                    path: 'tickets/:ticketId/edit',
+                    element: <EditTicketPage />,
+                    handle: { title: 'Edit ticket' },
+                  },
+                  { path: '*', element: <NotFoundPage />, handle: { title: 'Not found' } },
+                ],
+              },
+            ],
           },
-          { path: 'tickets', element: <TicketsPage />, handle: { title: 'Tickets' } },
-          { path: 'tickets/new', element: <NewTicketPage />, handle: { title: 'New ticket' } },
-          { path: 'tickets/:ticketId', element: <TicketPage />, handle: { title: 'Ticket' } },
-          {
-            path: 'tickets/:ticketId/edit',
-            element: <EditTicketPage />,
-            handle: { title: 'Edit ticket' },
-          },
-          { path: '*', element: <NotFoundPage />, handle: { title: 'Not found' } },
         ],
       },
     ],
