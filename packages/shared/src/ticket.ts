@@ -34,8 +34,11 @@ export const ticketSchema = z.object({
   }),
 });
 
+/** A row of the ticket list: descriptions are long and no list shows them. */
+export const ticketListItemSchema = ticketSchema.omit({ description: true });
+
 export const ticketPageSchema = z.object({
-  items: z.array(ticketSchema),
+  items: z.array(ticketListItemSchema),
   page: z.number().int(),
   pageSize: z.number().int(),
   totalItems: z.number().int(),
@@ -103,6 +106,7 @@ export const listTicketsQuerySchema = z.object({
 export type TicketStatus = z.infer<typeof ticketStatusSchema>;
 export type TicketPriority = z.infer<typeof ticketPrioritySchema>;
 export type TicketResponse = z.infer<typeof ticketSchema>;
+export type TicketListItemResponse = z.infer<typeof ticketListItemSchema>;
 export type TicketPageResponse = z.infer<typeof ticketPageSchema>;
 export type TicketSortField = z.infer<typeof ticketSortFieldSchema>;
 export type SortDirection = z.infer<typeof sortDirectionSchema>;

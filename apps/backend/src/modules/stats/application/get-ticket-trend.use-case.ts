@@ -11,10 +11,10 @@ export class GetTicketTrendUseCase {
   async execute(lengthInDays: number, currentUser: CurrentUser): Promise<TicketTrendResponse> {
     const now = new Date();
     const firstDay = getFirstDayOfTrend(lengthInDays, now);
-    const [createdAtMoments, resolvedAtMoments] = await Promise.all([
-      this.statsRepository.findCreationMomentsSince(firstDay, currentUser),
-      this.statsRepository.findLatestResolutionMomentsSince(firstDay, currentUser),
+    const [createdCountByDay, resolvedCountByDay] = await Promise.all([
+      this.statsRepository.countCreatedPerDaySince(firstDay, currentUser),
+      this.statsRepository.countResolvedPerDaySince(firstDay, currentUser),
     ]);
-    return buildTicketTrend({ createdAtMoments, resolvedAtMoments, lengthInDays, now });
+    return buildTicketTrend({ createdCountByDay, resolvedCountByDay, lengthInDays, now });
   }
 }

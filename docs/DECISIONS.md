@@ -19,7 +19,7 @@ To deviate from an approved decision, add a new Proposed row, explain why, and a
 | A8 | All requests, keys and hooks in `src/services`, one file per entity | Same as `task-manager` |
 | A9 | axios, TanStack Query, Zustand, Tailwind, shadcn/ui, Recharts through shadcn/ui charts | Zustand never duplicates server data |
 | A10 | Sign-in with email and password, JWT in an httpOnly cookie | Scripts cannot read the token |
-| A11 | Agents see and change only their own tickets; other tickets answer 404 | Stricter than the assessment |
+| A11 | Superseded by A39; do not restore "own tickets only" or 404 for another agent's ticket | |
 | A12 | A ticket created by an agent is assigned to that agent | Otherwise its author could not see it |
 | A13 | Only Admins assign tickets | |
 | A14 | Agent transitions: one step forward, reopen to In Progress; Admin has no limits | See `SPEC.md` section 3 |
@@ -48,6 +48,11 @@ To deviate from an approved decision, add a new Proposed row, explain why, and a
 | A37 | Keep the `PasswordHasher` interface | Layer rules stay without exceptions |
 | A38 | Test-driven from stage 6 on and for every later fix: write the test, see it fail, write the code, move on only when all tests are green | The owner's request, 2026-12-30 |
 | A39 | Replaces A11: a Support Agent reads every ticket, with its comments and history, but changes and comments only on tickets assigned to them; other attempts answer 403. The tickets page has "My tickets" (default) and "All tickets" tabs. Dashboard and statistics stay limited to their own tickets | The owner's change, 2026-12-30 |
+| A40 | An assignee is required when a ticket is created: an Admin chooses one, an agent's ticket is assigned to them. An Admin may still unassign later | The owner's answer to the second review |
+| A41 | Agents filter "All tickets" by assignee; every signed-in user may read the names and ids of support agents, nothing else about them | The specification requires the filter |
+| A42 | Sign-in is limited to 10 attempts per minute per address with `@nestjs/throttler`; the limit is configurable for tests | |
+| A43 | A build setting hides the demo accounts; they are shown by default | Set it to false before deploying |
+| A44 | The ticket list omits descriptions; the table has a sortable "Created" column; titles sort alphabetically regardless of case | Second review |
 
 ## Approved at checkpoint 1
 

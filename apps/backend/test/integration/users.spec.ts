@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { userListSchema, userSchema } from '@support-desk/shared';
+import { agentNameListSchema, userListSchema, userSchema } from '@support-desk/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ListUsersUseCase } from '../../src/modules/users/application/list-users.use-case.js';
@@ -95,6 +95,23 @@ describe('users', () => {
       expect(response.status).toBe(403);
       expect(response.body.code).toBe('ACTION_NOT_ALLOWED');
     }
+  });
+
+  it.each(['admin', 'agent'])(
+    'tells a signed-in %s the id and name of every support agent, and nothing else',
+    async (reader) => {
+      const response = await api()
+        .get('/api/users/agent-names')
+        .set('Cookie', reader === 'admin' ? adminCookie : agentCookie)
+        .expect(200);
+
+      expect(response.body).toEqual([{ id: agentId, name: 'Test User' }]);
+      expect(agentNameListSchema.parse(response.body)).toHaveLength(1);
+    },
+  );
+
+  it('does not tell the agent names without a session', async () => {
+    await api().get('/api/users/agent-names').expect(401);
   });
 
   it('hides internal details of an unexpected error', async () => {

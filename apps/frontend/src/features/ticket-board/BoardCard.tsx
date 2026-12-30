@@ -1,5 +1,5 @@
 import { useDraggable } from '@dnd-kit/core';
-import type { TicketResponse, TicketStatus } from '@support-desk/shared';
+import type { TicketListItemResponse, TicketStatus } from '@support-desk/shared';
 import { GripVerticalIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { formatTicketNumber } from '@/entities/ticket/ticket-number';
@@ -8,7 +8,7 @@ import { Button } from '@/shared/ui/button';
 import { MoveTicketMenu } from './MoveTicketMenu';
 
 interface BoardCardProps {
-  ticket: TicketResponse;
+  ticket: TicketListItemResponse;
   isMovable: boolean;
   shouldTakeFocus: boolean;
   onFocusTaken: () => void;

@@ -165,6 +165,18 @@ describe('statistics', () => {
     expect(trend.map((day) => day.resolvedCount)).toEqual([0, 1, 1, 0]);
   });
 
+  it('splits the days of the trend at midnight UTC', async () => {
+    const lastMomentOfYesterday = new Date(startOfDay(0).getTime() - 1);
+    for (const createdAt of [lastMomentOfYesterday, startOfDay(0)]) {
+      const { id } = await saveTicket();
+      await prisma.ticket.update({ where: { id }, data: { createdAt } });
+    }
+
+    const trend = ticketTrendSchema.parse(await read('ticket-trend?days=2'));
+
+    expect(trend.map((day) => day.createdCount)).toEqual([1, 1]);
+  });
+
   it('rejects a trend of zero days', async () => {
     await request(application.getHttpServer())
       .get('/api/stats/ticket-trend?days=0')

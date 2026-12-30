@@ -38,4 +38,5 @@ afterEach(() => {
   localStorage.clear();
   document.documentElement.className = '';
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });

@@ -1,11 +1,11 @@
-import type { TicketResponse } from '@support-desk/shared';
+import type { TicketListItemResponse } from '@support-desk/shared';
 import { Link } from 'react-router';
 import { formatDate } from '@/shared/lib/format-date';
 import { formatTicketNumber } from './ticket-number';
 import { TicketPriorityLabel } from './TicketPriorityLabel';
 import { TicketStatusBadge } from './TicketStatusBadge';
 
-export function TicketCardList({ tickets }: { tickets: TicketResponse[] }) {
+export function TicketCardList({ tickets }: { tickets: TicketListItemResponse[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {tickets.map((ticket) => (

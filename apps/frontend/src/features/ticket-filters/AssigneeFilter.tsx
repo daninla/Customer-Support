@@ -1,5 +1,5 @@
 import { AgentsLoadFailedAlert } from '@/entities/user/AgentsLoadFailedAlert';
-import { useSupportAgents } from '@/services/user.service';
+import { useAgentNames } from '@/services/user.service';
 import { FilterSelect } from './FilterSelect';
 
 const ANY_ASSIGNEE = 'any';
@@ -10,11 +10,7 @@ interface AssigneeFilterProps {
 }
 
 export function AssigneeFilter({ assigneeId, onChange }: AssigneeFilterProps) {
-  const {
-    data: supportAgents,
-    error: agentsFailure,
-    refetch: loadAgentsAgain,
-  } = useSupportAgents();
+  const { data: supportAgents, error: agentsFailure, refetch: loadAgentsAgain } = useAgentNames();
   // The address may name an agent before the list has arrived, or one it does not contain.
   const isChosenAgentMissing =
     assigneeId !== undefined &&

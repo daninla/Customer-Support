@@ -104,8 +104,9 @@ model ActivityEntry {
 
 ## Rules
 
+- **Ticket titles** use an ICU collation, so that sorting by title ignores letter case.
 - **Deleting a ticket** permanently removes its comments and activity through the database cascade. Its entries therefore also disappear from the recent activity feed.
-- **Every ticket change** locks the ticket row, checks that the user may still see it, reads the previous values and writes its `ActivityEntry` rows in one transaction.
+- **Every ticket change** locks the ticket row, checks that the user may still change it, reads the previous values and writes its `ActivityEntry` rows in one transaction.
 - **Changing status** updates the row only where the status still equals the value that was read. Zero updated rows means somebody was faster: answer 409.
 - **Adding a comment** checks inside its transaction, with the ticket row locked, that the ticket is not Resolved.
 - **Emails** are trimmed and stored in lower case.

@@ -49,6 +49,12 @@ describe('errors raised before a route is reached', () => {
     expect(apiErrorSchema.parse(response.body).code).toBe(code);
   });
 
+  it('does not reveal what the server is built with', async () => {
+    const response = await api().get('/api/nothing');
+
+    expect(response.headers).not.toHaveProperty('x-powered-by');
+  });
+
   it('answers a broken address in the common format', async () => {
     const response = await api().get('/api/tickets/%E0').expect(400);
 

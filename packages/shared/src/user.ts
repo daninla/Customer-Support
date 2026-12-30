@@ -18,6 +18,8 @@ export function isWithinPasswordByteLimit(password: string): boolean {
 export const newPasswordSchema = z
   .string()
   .min(MINIMUM_PASSWORD_LENGTH)
+  // Checked, not trimmed: spaces around other characters are part of the password.
+  .refine((password) => password.trim().length > 0, 'Password cannot be only spaces.')
   .refine(
     isWithinPasswordByteLimit,
     `Password must be at most ${MAXIMUM_PASSWORD_LENGTH_IN_BYTES} bytes long.`,
@@ -35,6 +37,9 @@ export const userSchema = z.object({
 export const userReferenceSchema = userSchema.pick({ id: true, name: true });
 
 export const userListSchema = z.array(userSchema);
+
+/** What every signed-in user may know about the support agents. */
+export const agentNameListSchema = z.array(userReferenceSchema);
 
 export const listUsersQuerySchema = z.object({ role: userRoleSchema.optional() });
 

@@ -1,7 +1,6 @@
 import { ticketPrioritySchema } from '@support-desk/shared';
 import { XIcon } from 'lucide-react';
 import { TICKET_PRIORITY_APPEARANCE } from '@/entities/ticket/ticket-priority-appearance';
-import { useCurrentUser } from '@/services/auth.service';
 import { Button } from '@/shared/ui/button';
 import { AssigneeFilter } from './AssigneeFilter';
 import { FilterSelect } from './FilterSelect';
@@ -20,8 +19,8 @@ const PRIORITY_OPTIONS = [
 ];
 
 export function TicketFilters() {
-  const { filters, view, hasActiveFilters, changeFilters, clearFilters } = useTicketListFilters();
-  const { data: currentUser } = useCurrentUser();
+  const { filters, view, isOwnTicketsOnly, hasActiveFilters, changeFilters, clearFilters } =
+    useTicketListFilters();
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -43,8 +42,7 @@ export function TicketFilters() {
           changeFilters({ priority: ticketPrioritySchema.safeParse(value).data })
         }
       />
-      {/* Agents choose between their tabs instead. */}
-      {currentUser?.role === 'ADMIN' && (
+      {!isOwnTicketsOnly && (
         <AssigneeFilter
           assigneeId={filters.assigneeId}
           onChange={(assigneeId) => changeFilters({ assigneeId })}

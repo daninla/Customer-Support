@@ -34,6 +34,8 @@ export class ChangeTicketStatusUseCase {
 
     ensureStatusTransitionIsAllowed(ticket.status, requestedStatus, currentUser.role);
 
+    // `PrismaTicketRepository.changeLockedTicket` checks the permission again: the assignee could
+    // change between the read above and the lock.
     return this.ticketRepository.changeStatusAndLogActivity({
       ticketId,
       previousStatus: ticket.status,

@@ -38,6 +38,7 @@ const FAILURE_DESCRIPTIONS: Partial<Record<ErrorCode | ClientErrorCode, string>>
   ACTION_NOT_ALLOWED: 'You are not allowed to do this.',
   TICKET_NOT_FOUND: 'This ticket no longer exists.',
   ASSIGNEE_IS_NOT_AGENT: 'Only a support agent can be assigned.',
+  TOO_MANY_REQUESTS: 'Too many attempts. Wait a minute and try again.',
 };
 
 /** Text for the user. Server messages are never shown as they are. */

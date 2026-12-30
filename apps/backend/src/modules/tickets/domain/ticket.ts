@@ -17,3 +17,5 @@ export interface Ticket extends TicketDetails {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export type TicketListItem = Omit<Ticket, 'description'>;

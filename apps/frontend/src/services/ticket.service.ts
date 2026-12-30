@@ -12,6 +12,7 @@ import {
   type ChangeTicketStatusRequest,
   type CreateTicketRequestInput,
   type SortDirection,
+  type TicketListItemResponse,
   type TicketPageResponse,
   type TicketPriority,
   type TicketResponse,
@@ -231,7 +232,7 @@ function removeFromColumn(queryClient: QueryClient, status: TicketStatus, ticket
   });
 }
 
-function addToTopOfColumn(queryClient: QueryClient, ticket: TicketResponse) {
+function addToTopOfColumn(queryClient: QueryClient, ticket: TicketListItemResponse) {
   changeBoardColumn(
     queryClient,
     ticket.status,
@@ -247,7 +248,7 @@ function addToTopOfColumn(queryClient: QueryClient, ticket: TicketResponse) {
 }
 
 export interface TicketMove {
-  ticket: TicketResponse;
+  ticket: TicketListItemResponse;
   newStatus: TicketStatus;
 }
 

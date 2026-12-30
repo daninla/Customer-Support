@@ -45,6 +45,12 @@ describe('API contract', () => {
     expect(newPasswordSchema.safeParse('ї'.repeat(37)).success).toBe(false);
   });
 
+  it('rejects a password of only whitespace, without trimming other passwords', () => {
+    expect(newPasswordSchema.safeParse(' '.repeat(8)).success).toBe(false);
+    expect(newPasswordSchema.safeParse('\t\n'.repeat(4)).success).toBe(false);
+    expect(newPasswordSchema.parse('  secret  ')).toBe('  secret  ');
+  });
+
   it('changes only the fields that a ticket update names', () => {
     expect(updateTicketRequestSchema.parse({ title: 'New title' })).toEqual({ title: 'New title' });
   });

@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { currentUserResponseSchema } from '@support-desk/shared';
+import { apiErrorSchema, currentUserResponseSchema } from '@support-desk/shared';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -122,5 +122,51 @@ describe('sign-in', () => {
     expect(response.headers['set-cookie']![0]).toMatch(
       /^support_desk_session=;.*Expires=Thu, 01 Jan 1970/,
     );
+  });
+});
+
+describe('sign-in limit', () => {
+  let application: INestApplication;
+
+  beforeAll(async () => {
+    vi.stubEnv('LOGIN_ATTEMPTS_PER_MINUTE', '3');
+    application = await startTestApplication();
+  });
+  beforeEach(() => deleteAllRecords(application));
+  afterAll(async () => {
+    vi.unstubAllEnvs();
+    await application.close();
+  });
+
+  const logInFrom = (forwardedFor: string) =>
+    request(application.getHttpServer())
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', forwardedFor)
+      .send({ email: AGENT_EMAIL, password: 'wrong-password' });
+
+  it('answers 429 after the allowed attempts, in the common error format', async () => {
+    for (let attempt = 0; attempt < 3; attempt += 1) await logInFrom('203.0.113.1').expect(401);
+
+    const response = await logInFrom('203.0.113.1').expect(429);
+
+    expect(apiErrorSchema.parse(response.body)).toMatchObject({
+      code: 'TOO_MANY_REQUESTS',
+      details: null,
+    });
+  });
+
+  it('counts the address added by the proxy, not the ones the caller claims', async () => {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await logInFrom(`198.51.100.${attempt}, 203.0.113.2`).expect(401);
+    }
+
+    await logInFrom('198.51.100.9, 203.0.113.2').expect(429);
+    await logInFrom('203.0.113.3').expect(401);
+  });
+
+  it('limits sign-in only', async () => {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await request(application.getHttpServer()).post('/api/auth/logout').expect(204);
+    }
   });
 });

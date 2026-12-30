@@ -16,11 +16,11 @@ export function useTicketListFilters() {
   const urlState = readTicketListUrlState(searchParams);
   const { tab: ownerTab, view, ...filtersInUrl } = urlState;
 
-  // For an agent the tab, not the address, decides whose tickets are listed.
   const hasOwnerTabs = currentUser?.role === 'SUPPORT_AGENT';
-  const agentsAssigneeId = ownerTab === 'mine' ? currentUser?.id : undefined;
-  const filters: TicketListFilters = hasOwnerTabs
-    ? { ...filtersInUrl, assigneeId: agentsAssigneeId }
+  // On "My tickets" the tab, not the address, decides whose tickets are listed.
+  const isOwnTicketsOnly = hasOwnerTabs && ownerTab === 'mine';
+  const filters: TicketListFilters = isOwnTicketsOnly
+    ? { ...filtersInUrl, assigneeId: currentUser?.id }
     : filtersInUrl;
 
   // Any change to what is listed starts again from the first page.
@@ -33,8 +33,13 @@ export function useTicketListFilters() {
     });
 
   const sortByColumn = (sortField: TicketSortField) => {
-    const isReversing = filters.sortBy === sortField && filters.sortDirection === 'desc';
-    changeFilters({ sortBy: sortField, sortDirection: isReversing ? 'asc' : 'desc' });
+    // Titles are read from A; for dates, priority and status the highest comes first.
+    const firstDirection = sortField === 'title' ? 'asc' : 'desc';
+    const reversedDirection = filters.sortDirection === 'asc' ? 'desc' : 'asc';
+    changeFilters({
+      sortBy: sortField,
+      sortDirection: filters.sortBy === sortField ? reversedDirection : firstDirection,
+    });
   };
 
   const clearFilters = () => {
@@ -56,13 +61,14 @@ export function useTicketListFilters() {
     // The board has a column per status, so it ignores the status filter.
     (view === 'table' && filters.status.length > 0) ||
     Boolean(filters.priority) ||
-    Boolean(filtersInUrl.assigneeId && !hasOwnerTabs) ||
+    Boolean(filtersInUrl.assigneeId && !isOwnTicketsOnly) ||
     filters.search.trim() !== '';
 
   return {
     filters,
     hasOwnerTabs,
     ownerTab,
+    isOwnTicketsOnly,
     view,
     hasActiveFilters,
     changeFilters,

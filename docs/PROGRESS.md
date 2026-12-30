@@ -33,6 +33,11 @@ Problems found and fixed:
 Not verified:
 ```
 
+### Second review fixes (2026-12-30)
+Done: comment draft race, case-insensitive title sort, required assignee, agent assignee filter, login limit, demo accounts switch, security headers, body limit, non-root API image, lighter list and trend queries, stale docs (A40-A44).
+Checks run and results: lint, typecheck, test, build, format check, E2E pass.
+Not verified: comment race, agent filter and the 429 message were checked in component tests only. The owner's earlier create/edit errors remain not reproduced.
+
 ### Stage 10: E2E and final review (2026-12-30)
 Done: Playwright scenarios, README, final review by `test-reviewer`.
 Checks run and results: lint, typecheck, unit, integration and component tests, build, format check, E2E pass; from a clean clone: Compose up, seed, host migrate, seed and tests pass.

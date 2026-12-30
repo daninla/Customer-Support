@@ -32,6 +32,11 @@ const FIELD_NAMES = [
 const isFieldName = (name: string): name is (typeof FIELD_NAMES)[number] =>
   (FIELD_NAMES as readonly string[]).includes(name);
 
+/** An Admin chooses who takes a new ticket (A40). */
+export const createTicketWithAssigneeSchema = createTicketRequestSchema.required({
+  assigneeId: true,
+});
+
 export type TicketFormControl = Control<CreateTicketRequestInput, unknown, CreateTicketRequest>;
 
 interface TicketFormProps {
@@ -39,6 +44,8 @@ interface TicketFormProps {
   savedValues: CreateTicketRequestInput;
   submitLabel: string;
   cancelAddress: string;
+  /** The create schema, or a stricter version of it. */
+  validationSchema?: typeof createTicketRequestSchema | typeof createTicketWithAssigneeSchema;
   /** Saves the ticket and answers with the address to show afterwards. */
   save: (ticket: CreateTicketRequest) => Promise<string>;
   /** Extra fields that only one of the two forms has. */
@@ -50,6 +57,7 @@ export function TicketForm({
   savedValues,
   submitLabel,
   cancelAddress,
+  validationSchema = createTicketRequestSchema,
   save,
   renderExtraFields,
 }: TicketFormProps) {
@@ -61,7 +69,7 @@ export function TicketForm({
     setError,
     formState: { errors, isDirty },
   } = useForm<CreateTicketRequestInput, unknown, CreateTicketRequest>({
-    resolver: zodResolver(createTicketRequestSchema, { error: describeInvalidTicketField }),
+    resolver: zodResolver(validationSchema, { error: describeInvalidTicketField }),
     defaultValues: savedValues,
     values: savedValues,
     resetOptions: { keepDirtyValues: true, keepErrors: true, keepIsSubmitted: true },

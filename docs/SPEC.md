@@ -7,7 +7,7 @@ What the product does. Requirements marked **[A]** come from the assessment. Req
 | Action | Admin | Support Agent |
 |---|---|---|
 | See tickets, their comments and history | All | All, read-only for tickets not assigned to them [+] |
-| Create a ticket | Yes, assignee optional | Yes, assigned to themselves automatically [+] |
+| Create a ticket | Yes, assignee required | Yes, assigned to themselves automatically [+] |
 | Edit a ticket | All | Only assigned to them [A] |
 | Change status | Any status to any other [+] | Only the transitions in section 3 [+] |
 | Change priority | All | Only assigned to them |
@@ -80,7 +80,7 @@ Email, password, quick sign-in buttons.
 - Table with filters, search, sorting and pagination; everything is kept in the URL. [A]
 - Switch between table and Kanban board. [+]
 - Board: one column per status, 20 tickets per column with "Show more", dragging changes status and only allowed columns accept the drop. [+]
-- The assignee filter is shown to Admins only; an agent switches between the "My tickets" and "All tickets" tabs.
+- The assignee filter is shown to Admins, and to agents in the "All tickets" tab.
 
 ### Ticket page
 A separate page with its own URL: description and comments on the left, details and activity history on the right. Status, priority and assignee can be changed here. [A][+]

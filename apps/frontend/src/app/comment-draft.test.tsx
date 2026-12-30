@@ -72,6 +72,51 @@ describe('an unsent comment', () => {
     await waitFor(() => expect(commentBox().value).toBe(''));
   });
 
+  it('is emptied as soon as it is saved, and keeps the next one while the page reloads', async () => {
+    let isSaved = false;
+    const reload = new Promise<FakeApiReply>(() => {});
+    fakeSupportDeskApi({
+      override: (call) => {
+        if (call.method === 'POST') {
+          isSaved = true;
+          return { status: 201, body: buildComment() };
+        }
+        // Everything read again after saving is still on its way.
+        return isSaved ? reload : undefined;
+      },
+    });
+    const { user } = await openTicketAndType('First comment');
+
+    await user.click(screen.getByRole('button', { name: 'Add comment' }));
+
+    await waitFor(() => expect(commentBox().value).toBe(''));
+    await user.type(commentBox(), 'Second comment');
+    expect(commentBox().value).toBe('Second comment');
+    expect(screen.getByRole('button', { name: 'Add comment' }).hasAttribute('disabled')).toBe(
+      false,
+    );
+  });
+
+  it('cannot be changed or sent again while it is being saved', async () => {
+    let answer: (reply: FakeApiReply) => void = () => {};
+    const calls = fakeSupportDeskApi({
+      override: (call) =>
+        call.method === 'POST'
+          ? new Promise<FakeApiReply>((resolve) => (answer = resolve))
+          : undefined,
+    });
+    const { user } = await openTicketAndType('Only once');
+
+    await user.click(screen.getByRole('button', { name: 'Add comment' }));
+    await user.click(screen.getByRole('button', { name: 'Add comment' }));
+    await user.type(commentBox(), ' and more');
+
+    expect(commentBox().value).toBe('Only once');
+    expect(calls.filter((call) => call.method === 'POST')).toHaveLength(1);
+    act(() => answer({ status: 201, body: buildComment() }));
+    await waitFor(() => expect(commentBox().value).toBe(''));
+  });
+
   it('is asked about before leaving the page', async () => {
     fakeSupportDeskApi();
     const { user, router } = await openTicketAndType('Half a thought');

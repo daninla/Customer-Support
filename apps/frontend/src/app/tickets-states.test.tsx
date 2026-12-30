@@ -24,6 +24,7 @@ describe('tickets page states', () => {
       'In progress',
       'High',
       'Maksym Bondar',
+      'Dec 29, 2026',
       'Dec 30, 2026',
     ]) {
       expect(within(row).getByText(text)).toBeDefined();

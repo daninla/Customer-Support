@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import type { UserRole } from '@support-desk/shared';
 import bcrypt from 'bcrypt';
@@ -12,7 +13,9 @@ export const TEST_PASSWORD = 'correct-password';
 
 export async function startTestApplication(): Promise<INestApplication> {
   const testingModule = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const application = testingModule.createNestApplication({ logger: false });
+  const application = testingModule.createNestApplication<NestExpressApplication>({
+    logger: false,
+  });
   configureApplication(application);
   await application.init();
   return application;

@@ -1,6 +1,7 @@
 import type { TicketStatus, UserRole } from '@support-desk/shared';
 import { ActionNotAllowedError } from '../../../common/domain/access.errors.js';
 import type { CurrentUser } from '../../../common/domain/current-user.js';
+import { ValidationFailedError } from '../../../common/domain/validation-failed.error.js';
 import { AssigneeIsNotAgentError, TicketResolvedError } from './ticket.errors.js';
 import type { Ticket } from './ticket.js';
 
@@ -44,16 +45,24 @@ export function ensureStatusAcceptsComments(status: TicketStatus): void {
   if (!doesStatusAcceptComments(status)) throw new TicketResolvedError();
 }
 
-export function canCommentOnTicket(ticket: Ticket, user: CurrentUser): boolean {
+export function canCommentOnTicket(
+  ticket: Pick<Ticket, 'assignee' | 'status'>,
+  user: CurrentUser,
+): boolean {
   return canEditTicket(ticket, user) && doesStatusAcceptComments(ticket.status);
 }
 
-/** An agent always becomes the assignee of the ticket they create; an Admin chooses. */
+/** Every new ticket has an assignee: an agent always becomes it, an Admin has to choose one. */
 export function chooseAssigneeIdForNewTicket(
   requestedAssigneeId: string | undefined,
   creator: CurrentUser,
-): string | null {
-  if (canAssignTickets(creator)) return requestedAssigneeId ?? null;
+): string {
+  if (canAssignTickets(creator)) {
+    if (requestedAssigneeId === undefined) {
+      throw new ValidationFailedError([{ field: 'assigneeId', message: 'Choose an assignee.' }]);
+    }
+    return requestedAssigneeId;
+  }
   if (requestedAssigneeId !== undefined && requestedAssigneeId !== creator.id) {
     throw new ActionNotAllowedError();
   }

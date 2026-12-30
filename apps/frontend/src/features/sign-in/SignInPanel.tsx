@@ -75,7 +75,10 @@ export function SignInPanel() {
           </Button>
         </FieldGroup>
       </form>
-      <DemoAccountList isSigningIn={isPending} onChooseAccount={signInWith} />
+      {/* Read here, so that a build with "false" leaves the accounts out of the bundle. */}
+      {import.meta.env.VITE_SHOW_DEMO_ACCOUNTS !== 'false' && (
+        <DemoAccountList isSigningIn={isPending} onChooseAccount={signInWith} />
+      )}
     </div>
   );
 }

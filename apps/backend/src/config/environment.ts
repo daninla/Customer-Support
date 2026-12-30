@@ -13,6 +13,7 @@ const environmentSchema = z.object({
       'Replace the example value with a random secret.',
     ),
   PORT: z.coerce.number().int().positive().default(3000),
+  LOGIN_ATTEMPTS_PER_MINUTE: z.coerce.number().int().positive().default(10),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 });
 

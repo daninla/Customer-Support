@@ -17,7 +17,7 @@ describe.each([
     const calls = fakeSupportDeskApi({
       ticket: adminsTicket,
       override: (call) =>
-        isBroken && call.path === '/users' ? apiError(500, 'INTERNAL_ERROR') : undefined,
+        isBroken && call.path.startsWith('/users') ? apiError(500, 'INTERNAL_ERROR') : undefined,
     });
     const { user } = renderApp(address);
 

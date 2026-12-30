@@ -5,7 +5,7 @@ import {
   TICKET_REPOSITORY,
   type TicketRepository,
 } from '../../src/modules/tickets/domain/ticket.repository.js';
-import { deleteAllRecords, startTestApplication } from '../support/test-application.js';
+import { deleteAllRecords, saveUser, startTestApplication } from '../support/test-application.js';
 
 // No user has this id, so the database refuses an activity entry that names it as the actor.
 const unknownAdmin = { id: '00000000-0000-4000-8000-000000000000', role: 'ADMIN' } as const;
@@ -17,7 +17,6 @@ const newTicket = {
   priority: 'MEDIUM',
   customerName: 'Olena Koval',
   customerEmail: 'olena@example.com',
-  assigneeId: null,
 } as const;
 
 describe('ticket repository when the activity write fails', () => {
@@ -34,8 +33,13 @@ describe('ticket repository when the activity write fails', () => {
   afterAll(() => application.close());
 
   it('does not create the ticket', async () => {
+    const agent = await saveUser(application, {
+      email: 'agent@example.com',
+      role: 'SUPPORT_AGENT',
+    });
+
     await expect(
-      ticketRepository.createAndLogActivity(newTicket, unknownAdmin),
+      ticketRepository.createAndLogActivity({ ...newTicket, assigneeId: agent.id }, unknownAdmin),
     ).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
 
     expect(await prisma.ticket.count()).toBe(0);

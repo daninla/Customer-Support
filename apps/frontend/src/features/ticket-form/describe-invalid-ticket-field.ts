@@ -10,6 +10,7 @@ const MESSAGE_FOR_MISSING_VALUE: Record<string, string> = {
 export function describeInvalidTicketField(issue: z.core.$ZodRawIssue): string | undefined {
   const fieldName = String(issue.path?.[0]);
 
+  if (fieldName === 'assigneeId') return 'Choose an assignee.';
   if (fieldName === 'customerEmail') return 'Enter a valid email address.';
   if (issue.code === 'too_small') return MESSAGE_FOR_MISSING_VALUE[fieldName];
   if (issue.code === 'too_big') return `Use at most ${String(issue.maximum)} characters.`;

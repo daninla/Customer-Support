@@ -1,4 +1,4 @@
-import type { UserRole } from '@support-desk/shared';
+import type { UserReference, UserRole } from '@support-desk/shared';
 import type { User, UserWithPasswordHash } from './user.js';
 
 export const USER_REPOSITORY = Symbol('UserRepository');
@@ -13,6 +13,8 @@ export interface NewUser {
 export interface UserRepository {
   /** Newest first. */
   findAll(filter: { role?: UserRole }): Promise<User[]>;
+  /** Ordered by name. Carries nothing but what everybody may know. */
+  findAgentNames(): Promise<UserReference[]>;
   findById(userId: string): Promise<User | null>;
   findByEmailForSignIn(email: string): Promise<UserWithPasswordHash | null>;
   /** Throws `EmailAlreadyUsedError` when another user has this email. */

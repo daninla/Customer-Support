@@ -5,9 +5,8 @@ import {
   type AgentWorkloadListResponse,
 } from '@support-desk/shared';
 import type { CurrentUser } from '../../../common/domain/current-user.js';
-import { onlyTicketsCountedFor } from '../../../database/only-tickets-counted-for.js';
 import { PrismaService } from '../../../database/prisma.service.js';
-import type { Prisma } from '../../../generated/client.js';
+import { Prisma } from '../../../generated/client.js';
 import type { RecentActivityEntry } from '../domain/recent-activity.js';
 import type { StatsRepository } from '../domain/stats.repository.js';
 import {
@@ -15,7 +14,8 @@ import {
   type CountByPriority,
   type CountByStatus,
 } from '../domain/ticket-counts.js';
-import { STATUSES_THAT_COUNT_AS_RESOLVED } from '../domain/ticket-trend.js';
+import { STATUSES_THAT_COUNT_AS_RESOLVED, type TicketCountByDay } from '../domain/ticket-trend.js';
+import { onlyTicketsCountedFor, onlyTicketsCountedForInSql } from './only-tickets-counted-for.js';
 
 /** The database returns only groups that have tickets; the dashboard needs every value. */
 function countForEveryValue<Value extends string>(
@@ -28,6 +28,15 @@ function countForEveryValue<Value extends string>(
       groups.find((group) => group.value === value)?.ticketCount ?? 0,
     ]),
   ) as Record<Value, number>;
+}
+
+interface DayCountRow {
+  day: string;
+  ticketCount: number;
+}
+
+function toCountByDay(rows: DayCountRow[]): TicketCountByDay {
+  return new Map(rows.map((row) => [row.day, row.ticketCount]));
 }
 
 @Injectable()
@@ -69,40 +78,36 @@ export class PrismaStatsRepository implements StatsRepository {
     });
   }
 
-  async findCreationMomentsSince(since: Date, user: CurrentUser): Promise<Date[]> {
-    const tickets = await this.prisma.ticket.findMany({
-      where: { AND: [onlyTicketsCountedFor(user), { createdAt: { gte: since } }] },
-      select: { createdAt: true },
-    });
-    return tickets.map((ticket) => ticket.createdAt);
+  // The columns hold UTC without a time zone, so their date part already is the UTC day.
+  async countCreatedPerDaySince(since: Date, user: CurrentUser): Promise<TicketCountByDay> {
+    const rows = await this.prisma.$queryRaw<DayCountRow[]>`
+      SELECT to_char(ticket."createdAt", 'YYYY-MM-DD') AS "day", count(*)::int AS "ticketCount"
+      FROM "Ticket" AS ticket
+      WHERE ticket."createdAt" >= ${since.toISOString()}::timestamp
+        AND ${onlyTicketsCountedForInSql(user)}
+      GROUP BY "day"
+    `;
+    return toCountByDay(rows);
   }
 
-  async findLatestResolutionMomentsSince(since: Date, user: CurrentUser): Promise<Date[]> {
-    const isMoveToResolved = {
-      type: 'STATUS_CHANGED',
-      newValue: 'RESOLVED',
-    } satisfies Prisma.ActivityEntryWhereInput;
-
-    const tickets = await this.prisma.ticket.findMany({
-      where: {
-        AND: [
-          onlyTicketsCountedFor(user),
-          {
-            status: { in: [...STATUSES_THAT_COUNT_AS_RESOLVED] },
-            activityEntries: { some: { ...isMoveToResolved, createdAt: { gte: since } } },
-          },
-        ],
-      },
-      select: {
-        activityEntries: {
-          where: isMoveToResolved,
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-          select: { createdAt: true },
-        },
-      },
-    });
-    return tickets.flatMap((ticket) => ticket.activityEntries.map((entry) => entry.createdAt));
+  async countResolvedPerDaySince(since: Date, user: CurrentUser): Promise<TicketCountByDay> {
+    const rows = await this.prisma.$queryRaw<DayCountRow[]>`
+      SELECT to_char("resolvedAt", 'YYYY-MM-DD') AS "day", count(*)::int AS "ticketCount"
+      FROM (
+        SELECT max(entry."createdAt") AS "resolvedAt"
+        FROM "ActivityEntry" AS entry
+        JOIN "Ticket" AS ticket ON ticket."id" = entry."ticketId"
+        WHERE entry."type" = 'STATUS_CHANGED'
+          AND entry."newValue" = 'RESOLVED'
+          -- Older moves cannot be the latest one of a ticket that also has a recent one.
+          AND entry."createdAt" >= ${since.toISOString()}::timestamp
+          AND ticket."status"::text IN (${Prisma.join([...STATUSES_THAT_COUNT_AS_RESOLVED])})
+          AND ${onlyTicketsCountedForInSql(user)}
+        GROUP BY entry."ticketId"
+      ) AS latest_resolution
+      GROUP BY "day"
+    `;
+    return toCountByDay(rows);
   }
 
   findRecentActivity(limit: number, user: CurrentUser): Promise<RecentActivityEntry[]> {

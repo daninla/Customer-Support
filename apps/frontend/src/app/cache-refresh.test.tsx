@@ -2,7 +2,7 @@ import type { TicketResponse } from '@support-desk/shared';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { FakeApiReply } from '@/services/fake-api';
-import { renderApp } from './testing/render-app';
+import { chooseAssignee, renderApp } from './testing/render-app';
 import {
   apiError,
   buildActivityEntry,
@@ -79,6 +79,7 @@ describe('what was loaded before a change', () => {
     await user.type(screen.getByRole('textbox', { name: 'Description' }), 'No email arrives.');
     await user.type(screen.getByRole('textbox', { name: 'Customer name' }), 'Olena Koval');
     await user.type(screen.getByRole('textbox', { name: 'Customer email' }), 'olena@example.com');
+    await chooseAssignee(user);
     await user.click(screen.getByRole('button', { name: 'Create ticket' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/tickets/${secondTicket.id}`));
     await act(() => router.navigate('/tickets'));

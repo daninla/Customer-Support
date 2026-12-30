@@ -1,11 +1,11 @@
 import type { ListTicketsQuery, TicketStatus, UserReference } from '@support-desk/shared';
 import type { CurrentUser } from '../../../common/domain/current-user.js';
-import type { Ticket, TicketDetails } from './ticket.js';
+import type { Ticket, TicketDetails, TicketListItem } from './ticket.js';
 
 export const TICKET_REPOSITORY = Symbol('TicketRepository');
 
 export interface NewTicket extends TicketDetails {
-  assigneeId: string | null;
+  assigneeId: string;
 }
 
 export interface TicketDetailsChange {
@@ -33,7 +33,7 @@ export interface TicketAssignment {
  * together with the change. A change to the value the ticket already has saves nothing.
  */
 export interface TicketRepository {
-  findPage(query: ListTicketsQuery): Promise<{ tickets: Ticket[]; totalCount: number }>;
+  findPage(query: ListTicketsQuery): Promise<{ tickets: TicketListItem[]; totalCount: number }>;
   findById(ticketId: string): Promise<Ticket | null>;
   createAndLogActivity(newTicket: NewTicket, createdBy: CurrentUser): Promise<Ticket>;
   updateDetailsAndLogActivity(change: TicketDetailsChange): Promise<Ticket>;

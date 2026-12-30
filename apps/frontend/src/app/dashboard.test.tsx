@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { FakeApiCall } from '@/services/fake-api';
-import { renderApp } from './testing/render-app';
+import { chooseAssignee, renderApp } from './testing/render-app';
 import {
   agent,
   apiError,
@@ -143,6 +143,7 @@ describe('dashboard', () => {
     await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Nothing happens.');
     await user.type(screen.getByRole('textbox', { name: 'Customer name' }), 'Olena Koval');
     await user.type(screen.getByRole('textbox', { name: 'Customer email' }), 'olena@example.com');
+    await chooseAssignee(user);
     await user.click(screen.getByRole('button', { name: 'Create ticket' }));
     await screen.findByRole('heading', { name: 'Cannot export invoices' });
     await user.click(screen.getByRole('link', { name: 'Dashboard' }));

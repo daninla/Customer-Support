@@ -26,7 +26,7 @@ export class CreateTicketUseCase {
   }: CreateTicketCommand): Promise<Ticket> {
     const assigneeId = chooseAssigneeIdForNewTicket(requestedAssigneeId, currentUser);
     // An agent is assigned to themselves; only somebody chosen by an Admin needs checking.
-    if (assigneeId && canAssignTickets(currentUser)) {
+    if (canAssignTickets(currentUser)) {
       await findAssignableAgent(this.userRepository, assigneeId);
     }
 

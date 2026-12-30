@@ -17,6 +17,11 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
+              // One chunk, so Zod is configured before any other chunk builds a schema with it.
+              name: 'validation',
+              test: /node_modules[\\/]zod[\\/]|configure-validation/,
+            },
+            {
               name: 'react',
               // pnpm repeats peer dependencies in folder names, so only the last folder counts.
               test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,

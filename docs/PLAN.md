@@ -40,7 +40,7 @@ Stages run one after another. A stage is finished when its "Done when" holds, th
 
 ## 4. Tickets API
 - All ticket endpoints, transitions, permissions, activity in the same transaction.
-- **Done when** unit tests cover every pair of statuses for both roles, and integration tests cover create, update, assign, delete with cascade, filters, search, sorting, pagination, 404 for another agent's ticket, a concurrent status change, and an activity entry for every kind of change.
+- **Done when** unit tests cover every pair of statuses for both roles, and integration tests cover create, update, assign, delete with cascade, filters, search, sorting, pagination, 403 for changing another agent's ticket, a concurrent status change, and an activity entry for every kind of change.
 
 ## 5. Comments, activity and statistics API
 - **Done when** tests cover comments in all four statuses, chronological order, statistics limited to an agent's own tickets, and days without tickets returned as zero.

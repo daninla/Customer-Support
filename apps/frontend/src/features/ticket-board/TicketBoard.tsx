@@ -7,7 +7,11 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import { ticketStatusSchema, type TicketResponse, type TicketStatus } from '@support-desk/shared';
+import {
+  ticketStatusSchema,
+  type TicketListItemResponse,
+  type TicketStatus,
+} from '@support-desk/shared';
 import { useCallback, useState } from 'react';
 import { TicketBoardCard } from '@/entities/ticket/TicketBoardCard';
 import { useMoveTicket, type BoardFilters } from '@/services/ticket.service';
@@ -28,7 +32,7 @@ interface TicketBoardProps {
 
 export function TicketBoard({ filters, hasActiveFilters }: TicketBoardProps) {
   const { mutateAsync: moveTicket } = useMoveTicket();
-  const [draggedTicket, setDraggedTicket] = useState<TicketResponse | null>(null);
+  const [draggedTicket, setDraggedTicket] = useState<TicketListItemResponse | null>(null);
   const [ticketToFocus, setTicketToFocus] = useState<{
     ticketId: string;
     status: TicketStatus;
@@ -43,7 +47,7 @@ export function TicketBoard({ filters, hasActiveFilters }: TicketBoardProps) {
     useSensor(KeyboardSensor, { coordinateGetter: jumpBetweenColumns }),
   );
 
-  const changeStatus = (ticket: TicketResponse, newStatus: TicketStatus) => {
+  const changeStatus = (ticket: TicketListItemResponse, newStatus: TicketStatus) => {
     setTicketToFocus({ ticketId: ticket.id, status: newStatus });
     void moveTicket({ ticket, newStatus }).catch((failure: unknown) => {
       const currentTicket = failure instanceof ApiError ? failure.currentTicket : undefined;
@@ -61,7 +65,7 @@ export function TicketBoard({ filters, hasActiveFilters }: TicketBoardProps) {
         screenReaderInstructions: { draggable: DRAG_INSTRUCTIONS },
       }}
       onDragStart={({ active }) =>
-        setDraggedTicket((active.data.current as { ticket: TicketResponse }).ticket)
+        setDraggedTicket((active.data.current as { ticket: TicketListItemResponse }).ticket)
       }
       onDragCancel={() => setDraggedTicket(null)}
       onDragEnd={({ over }) => {

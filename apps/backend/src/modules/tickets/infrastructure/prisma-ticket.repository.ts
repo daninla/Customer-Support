@@ -16,11 +16,10 @@ import type {
 } from '../domain/ticket.repository.js';
 import type { Ticket } from '../domain/ticket.js';
 
-const TICKET_FIELDS = {
+const TICKET_LIST_FIELDS = {
   id: true,
   number: true,
   title: true,
-  description: true,
   status: true,
   priority: true,
   customerName: true,
@@ -28,6 +27,11 @@ const TICKET_FIELDS = {
   assignee: { select: { id: true, name: true } },
   createdAt: true,
   updatedAt: true,
+} satisfies Prisma.TicketSelect;
+
+const TICKET_FIELDS = {
+  ...TICKET_LIST_FIELDS,
+  description: true,
 } satisfies Prisma.TicketSelect;
 
 // Prisma passes these on to `LIKE` as wildcards, but the user means the characters themselves.
@@ -65,7 +69,7 @@ export class PrismaTicketRepository implements TicketRepository {
     const [tickets, totalCount] = await this.prisma.$transaction([
       this.prisma.ticket.findMany({
         where,
-        select: TICKET_FIELDS,
+        select: TICKET_LIST_FIELDS,
         // The id makes the order complete, so that pages do not overlap.
         orderBy: [{ [query.sortBy]: query.sortDirection }, { id: 'asc' }],
         skip: (query.page - 1) * query.pageSize,

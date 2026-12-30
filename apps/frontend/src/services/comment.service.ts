@@ -24,10 +24,11 @@ export function useAddComment(ticketId: string) {
     mutationFn: (newComment: CreateCommentRequest) =>
       request<CommentResponse>({ method: 'POST', url: commentsUrl(ticketId), data: newComment }),
     // A refusal usually means the ticket has moved on, so it is read again either way.
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: commentKeys.ofTicket(ticketId) }),
-        refreshTicketAndRelatedData(queryClient, ticketId),
-      ]),
+    // Nothing is returned: the form must not wait for the reload, or it would wipe the next
+    // comment that is already being typed.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: commentKeys.ofTicket(ticketId) });
+      void refreshTicketAndRelatedData(queryClient, ticketId);
+    },
   });
 }

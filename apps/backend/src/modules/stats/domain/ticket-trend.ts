@@ -15,32 +15,22 @@ function toUtcDay(moment: Date): string {
   return moment.toISOString().slice(0, 10);
 }
 
-function countPerUtcDay(moments: readonly Date[]): Map<string, number> {
-  const countByDay = new Map<string, number>();
-  for (const moment of moments) {
-    countByDay.set(toUtcDay(moment), (countByDay.get(toUtcDay(moment)) ?? 0) + 1);
-  }
-  return countByDay;
-}
+/** Days without tickets are missing. A day is written as `2026-12-30`, in UTC. */
+export type TicketCountByDay = ReadonlyMap<string, number>;
 
-/**
- * One entry per UTC day, oldest first, with zeros for quiet days.
- * `resolvedAtMoments` holds one moment per resolved ticket: its latest move to Resolved.
- */
+/** One entry per UTC day, oldest first, with zeros for quiet days. */
 export function buildTicketTrend({
-  createdAtMoments,
-  resolvedAtMoments,
+  createdCountByDay,
+  resolvedCountByDay,
   lengthInDays,
   now,
 }: {
-  createdAtMoments: readonly Date[];
-  resolvedAtMoments: readonly Date[];
+  createdCountByDay: TicketCountByDay;
+  resolvedCountByDay: TicketCountByDay;
   lengthInDays: number;
   now: Date;
 }): TicketTrendResponse {
   const firstDay = getFirstDayOfTrend(lengthInDays, now).getTime();
-  const createdCountByDay = countPerUtcDay(createdAtMoments);
-  const resolvedCountByDay = countPerUtcDay(resolvedAtMoments);
 
   return Array.from({ length: lengthInDays }, (_, dayPosition) => {
     const date = toUtcDay(new Date(firstDay + dayPosition * MILLISECONDS_PER_DAY));

@@ -1,4 +1,4 @@
-import type { TicketResponse, TicketStatus } from '@support-desk/shared';
+import type { TicketListItemResponse, TicketStatus } from '@support-desk/shared';
 import { ArrowRightLeftIcon } from 'lucide-react';
 import { useRef } from 'react';
 import { formatTicketNumber } from '@/entities/ticket/ticket-number';
@@ -13,7 +13,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 
 interface MoveTicketMenuProps {
-  ticket: TicketResponse;
+  ticket: TicketListItemResponse;
   onMove: (newStatus: TicketStatus) => void;
 }
 

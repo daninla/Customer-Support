@@ -36,7 +36,13 @@ export function AddCommentForm({ ticket, draft }: AddCommentFormProps) {
         )}
         <Field data-invalid={Boolean(errors.body)}>
           <FieldLabel htmlFor="comment">Comment</FieldLabel>
-          <Textarea id="comment" aria-invalid={Boolean(errors.body)} {...register('body')} />
+          <Textarea
+            id="comment"
+            aria-invalid={Boolean(errors.body)}
+            // The box is emptied after saving, so anything typed meanwhile would be lost.
+            readOnly={isSending}
+            {...register('body')}
+          />
           <FieldError errors={[errors.body]} />
         </Field>
         <Button type="submit" className="self-end" disabled={isSending}>

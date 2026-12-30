@@ -9,6 +9,12 @@ export class InMemoryUserRepository implements UserRepository {
     return this.savedUsers;
   }
 
+  async findAgentNames() {
+    return this.savedUsers
+      .filter((user) => user.role === 'SUPPORT_AGENT')
+      .map(({ id, name }) => ({ id, name }));
+  }
+
   async findById(userId: string) {
     return this.savedUsers.find((user) => user.id === userId) ?? null;
   }

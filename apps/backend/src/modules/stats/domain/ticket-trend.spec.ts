@@ -10,30 +10,16 @@ describe('ticket trend', () => {
 
   it('returns every day oldest first, with zeros for days without tickets', () => {
     const trend = buildTicketTrend({
-      createdAtMoments: [new Date('2026-12-28T00:00:00.000Z')],
-      resolvedAtMoments: [new Date('2026-12-30T09:00:00.000Z')],
+      createdCountByDay: new Map([['2026-12-28', 2]]),
+      resolvedCountByDay: new Map([['2026-12-30', 1]]),
       lengthInDays: 3,
       now,
     });
 
     expect(trend).toEqual([
-      { date: '2026-12-28', createdCount: 1, resolvedCount: 0 },
+      { date: '2026-12-28', createdCount: 2, resolvedCount: 0 },
       { date: '2026-12-29', createdCount: 0, resolvedCount: 0 },
       { date: '2026-12-30', createdCount: 0, resolvedCount: 1 },
     ]);
-  });
-
-  it('splits days at midnight UTC', () => {
-    const trend = buildTicketTrend({
-      createdAtMoments: [
-        new Date('2026-12-29T23:59:59.999Z'),
-        new Date('2026-12-30T00:00:00.000Z'),
-      ],
-      resolvedAtMoments: [],
-      lengthInDays: 2,
-      now,
-    });
-
-    expect(trend.map((day) => day.createdCount)).toEqual([1, 1]);
   });
 });

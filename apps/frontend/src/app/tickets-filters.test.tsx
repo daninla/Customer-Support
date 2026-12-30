@@ -62,14 +62,32 @@ describe('tickets filters, search, sorting and pages', () => {
     await waitFor(() => expect(lastTicketQuery(calls)).toMatchObject({ assigneeId: agent.id }));
   });
 
-  it('shows no assignee filter to an agent and never asks for users', async () => {
+  it('shows no assignee filter to an agent on "My tickets"', async () => {
     const calls = fakeSupportDeskApi({ signedInUser: agent });
     renderApp('/tickets');
     await findTicketLink();
 
     expect(screen.queryByRole('combobox', { name: 'Assignee' })).toBeNull();
-    expect(calls.some((call) => call.path === '/users')).toBe(false);
+    expect(calls.some((call) => call.path.startsWith('/users'))).toBe(false);
   });
+
+  it.each(['table', 'board'])(
+    'lets an agent filter "All tickets" by assignee in the %s view',
+    async (view) => {
+      const calls = fakeSupportDeskApi({ signedInUser: agent });
+      const { user, currentSearchParams } = renderApp(`/tickets?tab=all&view=${view}`);
+
+      await user.click(await screen.findByRole('combobox', { name: 'Assignee' }));
+      await user.click(await screen.findByRole('option', { name: 'Maksym Bondar' }));
+
+      expect(currentSearchParams()).toMatchObject({ tab: 'all', assigneeId: agent.id });
+      await waitFor(() => expect(lastTicketQuery(calls)).toMatchObject({ assigneeId: agent.id }));
+      expect(calls.some((call) => call.path === '/users')).toBe(false);
+
+      await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(currentSearchParams()).not.toHaveProperty('assigneeId');
+    },
+  );
 
   it('searches after a pause in typing and returns to page 1', async () => {
     const calls = fakeSupportDeskApi({ tickets: manyTickets });
@@ -145,6 +163,20 @@ describe('tickets filters, search, sorting and pages', () => {
     );
   });
 
+  it.each([
+    ['Title', 'title', 'asc'],
+    ['Created', 'createdAt', 'asc'],
+    ['Updated', 'updatedAt', 'desc'],
+  ])('sorts by %s on the first click', async (column, sortBy, sortDirection) => {
+    const calls = fakeSupportDeskApi();
+    const { user } = renderApp('/tickets');
+    await findTicketLink();
+
+    await user.click(screen.getByRole('button', { name: column }));
+
+    await waitFor(() => expect(lastTicketQuery(calls)).toMatchObject({ sortBy, sortDirection }));
+  });
+
   it('can return to newest first from the sort list', async () => {
     fakeSupportDeskApi();
     const { user, currentSearchParams } = renderApp('/tickets?sortBy=title&sortDirection=asc');
@@ -186,7 +218,8 @@ describe('tickets filters, search, sorting and pages', () => {
 
   it('names the chosen assignee even before the list of agents arrives', async () => {
     fakeSupportDeskApi({
-      override: (call) => (call.path === '/users' ? apiError(500, 'INTERNAL_ERROR') : undefined),
+      override: (call) =>
+        call.path === '/users/agent-names' ? apiError(500, 'INTERNAL_ERROR') : undefined,
     });
     renderApp(`/tickets?assigneeId=${agent.id}`);
     await findTicketLink();

@@ -37,7 +37,7 @@ import { GetTicketUseCase } from '../application/get-ticket.use-case.js';
 import { ListTicketsUseCase } from '../application/list-tickets.use-case.js';
 import { UpdateTicketDetailsUseCase } from '../application/update-ticket-details.use-case.js';
 import { TicketChangedMeanwhileError } from '../domain/ticket.errors.js';
-import { toTicketResponse } from './ticket-response.mapper.js';
+import { toTicketListItemResponse, toTicketResponse } from './ticket-response.mapper.js';
 
 interface TicketIdParams {
   ticketId: string;
@@ -64,7 +64,7 @@ export class TicketsController {
   ): Promise<TicketPageResponse> {
     const { tickets, totalCount } = await this.listTicketsUseCase.execute(query);
     return {
-      items: tickets.map((ticket) => toTicketResponse(ticket, currentUser)),
+      items: tickets.map((ticket) => toTicketListItemResponse(ticket, currentUser)),
       page: query.page,
       pageSize: query.pageSize,
       totalItems: totalCount,

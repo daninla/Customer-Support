@@ -1,4 +1,4 @@
-import type { TicketResponse } from '@support-desk/shared';
+import type { TicketListItemResponse, TicketResponse } from '@support-desk/shared';
 import type { CurrentUser } from '../../../common/domain/current-user.js';
 import {
   canAssignTickets,
@@ -7,15 +7,21 @@ import {
   canEditTicket,
 } from '../domain/ticket-permissions.js';
 import { getAllowedNextStatuses } from '../domain/ticket-status-transitions.js';
-import type { Ticket } from '../domain/ticket.js';
+import type { Ticket, TicketListItem } from '../domain/ticket.js';
 
 export function toTicketResponse(ticket: Ticket, currentUser: CurrentUser): TicketResponse {
+  return { ...toTicketListItemResponse(ticket, currentUser), description: ticket.description };
+}
+
+export function toTicketListItemResponse(
+  ticket: TicketListItem,
+  currentUser: CurrentUser,
+): TicketListItemResponse {
   const canEdit = canEditTicket(ticket, currentUser);
   return {
     id: ticket.id,
     number: ticket.number,
     title: ticket.title,
-    description: ticket.description,
     status: ticket.status,
     priority: ticket.priority,
     customerName: ticket.customerName,

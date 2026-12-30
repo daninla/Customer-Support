@@ -16,6 +16,7 @@ export const errorCodeSchema = z.enum([
   'ROUTE_NOT_FOUND',
   'PAYLOAD_TOO_LARGE',
   'UNSUPPORTED_MEDIA_TYPE',
+  'TOO_MANY_REQUESTS',
   'INTERNAL_ERROR',
 ]);
 

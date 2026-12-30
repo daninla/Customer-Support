@@ -23,3 +23,11 @@ export class UnsupportedMediaTypeError extends DomainError {
     super('The format of the request is not supported.');
   }
 }
+
+export class TooManyRequestsError extends DomainError {
+  readonly code = 'TOO_MANY_REQUESTS';
+
+  constructor() {
+    super('Too many attempts. Wait a minute and try again.');
+  }
+}

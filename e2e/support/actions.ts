@@ -13,12 +13,14 @@ export async function signOut(page: Page, demoUserName: string) {
 }
 
 /** Fills the new ticket form and ends on the page of the created ticket. */
-export async function createTicket(page: Page, title: string) {
+export async function createTicket(page: Page, title: string, assigneeName?: string) {
   await page.goto('/tickets/new');
   await page.getByLabel('Title').fill(title);
   await page.getByLabel('Description').fill('Created by a browser scenario.');
   await page.getByLabel('Customer name').fill('Olena Koval');
   await page.getByLabel('Customer email').fill('olena@example.com');
+  // Only an admin is asked who takes the ticket.
+  if (assigneeName) await chooseOption(page, 'Assignee', assigneeName);
   await page.getByRole('button', { name: 'Create ticket' }).click();
   await expect(page.getByRole('region', { name: 'Comments' })).toBeVisible();
 }

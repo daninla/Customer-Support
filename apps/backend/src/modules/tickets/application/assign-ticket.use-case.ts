@@ -24,6 +24,8 @@ export class AssignTicketUseCase {
       ? await findAssignableAgent(this.userRepository, assigneeId)
       : null;
 
+    // Only Admins reach this route; `PrismaTicketRepository.changeLockedTicket` still checks the
+    // permission, as it does for every change.
     return this.ticketRepository.assignAndLogActivity({
       ticketId,
       newAssignee,

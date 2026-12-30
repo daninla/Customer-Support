@@ -1,11 +1,17 @@
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import { RouteNotFoundError } from './common/domain/request.errors.js';
 
 const API_PREFIX = 'api';
+// Only the nginx of the web container stands between a browser and this server.
+const TRUSTED_PROXY_COUNT = 1;
 
 /** Setup shared by the real server and the integration tests, so that both behave the same. */
-export function configureApplication(application: INestApplication): void {
+export function configureApplication(application: NestExpressApplication): void {
+  // The client address is then the one nginx appended to `X-Forwarded-For`; anything a caller
+  // wrote before it is ignored.
+  application.set('trust proxy', TRUSTED_PROXY_COUNT);
+  application.disable('x-powered-by');
   application.setGlobalPrefix(API_PREFIX);
   application.use(cookieParser());
   application.use(rejectAddressesOutsideTheApi);

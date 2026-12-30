@@ -15,5 +15,11 @@ export function e2eEnvironment(): Record<string, string> {
   const e2eDatabaseUrl = new URL(DATABASE_URL);
   e2eDatabaseUrl.pathname = `${e2eDatabaseUrl.pathname}_e2e`;
 
-  return { DATABASE_URL: e2eDatabaseUrl.href, JWT_SECRET, PORT: String(E2E_API_PORT) };
+  return {
+    DATABASE_URL: e2eDatabaseUrl.href,
+    JWT_SECRET,
+    PORT: String(E2E_API_PORT),
+    // Every scenario signs in from the same address.
+    LOGIN_ATTEMPTS_PER_MINUTE: '1000',
+  };
 }

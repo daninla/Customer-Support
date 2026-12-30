@@ -11,6 +11,7 @@ import { DomainError } from './domain/domain-error.js';
 import {
   PayloadTooLargeError,
   RouteNotFoundError,
+  TooManyRequestsError,
   UnsupportedMediaTypeError,
 } from './domain/request.errors.js';
 import { ValidationFailedError } from './domain/validation-failed.error.js';
@@ -30,6 +31,7 @@ const HTTP_STATUS_BY_ERROR_CODE: Record<ErrorCode, HttpStatus> = {
   ROUTE_NOT_FOUND: HttpStatus.NOT_FOUND,
   PAYLOAD_TOO_LARGE: HttpStatus.PAYLOAD_TOO_LARGE,
   UNSUPPORTED_MEDIA_TYPE: HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+  TOO_MANY_REQUESTS: HttpStatus.TOO_MANY_REQUESTS,
   INTERNAL_ERROR: HttpStatus.INTERNAL_SERVER_ERROR,
 };
 
@@ -79,6 +81,7 @@ function toRequestError(httpStatus: number): DomainError {
   if (httpStatus === HttpStatus.NOT_FOUND) return new RouteNotFoundError();
   if (httpStatus === HttpStatus.PAYLOAD_TOO_LARGE) return new PayloadTooLargeError();
   if (httpStatus === HttpStatus.UNSUPPORTED_MEDIA_TYPE) return new UnsupportedMediaTypeError();
+  if (httpStatus === HttpStatus.TOO_MANY_REQUESTS) return new TooManyRequestsError();
   // What is left could not be read at all, for example broken JSON or a broken address.
   return new ValidationFailedError([
     { field: 'request', message: 'The request could not be read.' },

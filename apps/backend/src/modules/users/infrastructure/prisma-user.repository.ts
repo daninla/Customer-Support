@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { UserRole } from '@support-desk/shared';
+import type { UserReference, UserRole } from '@support-desk/shared';
 import { PrismaService } from '../../../database/prisma.service.js';
 import { Prisma } from '../../../generated/client.js';
 import { EmailAlreadyUsedError } from '../domain/user.errors.js';
@@ -25,6 +25,14 @@ export class PrismaUserRepository implements UserRepository {
       where: { role },
       select: PUBLIC_USER_FIELDS,
       orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    });
+  }
+
+  findAgentNames(): Promise<UserReference[]> {
+    return this.prisma.user.findMany({
+      where: { role: 'SUPPORT_AGENT' },
+      select: { id: true, name: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
   }
 

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../database/database.module.js';
 import { CreateUserUseCase } from './application/create-user.use-case.js';
 import { GetUserUseCase } from './application/get-user.use-case.js';
+import { ListAgentNamesUseCase } from './application/list-agent-names.use-case.js';
 import { ListUsersUseCase } from './application/list-users.use-case.js';
 import { PASSWORD_HASHER } from './domain/password-hasher.js';
 import { USER_REPOSITORY } from './domain/user.repository.js';
@@ -14,6 +15,7 @@ import { UsersController } from './presentation/users.controller.js';
   controllers: [UsersController],
   providers: [
     ListUsersUseCase,
+    ListAgentNamesUseCase,
     GetUserUseCase,
     CreateUserUseCase,
     { provide: USER_REPOSITORY, useClass: PrismaUserRepository },

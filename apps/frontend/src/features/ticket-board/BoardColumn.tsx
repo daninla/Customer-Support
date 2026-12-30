@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import type { TicketResponse, TicketStatus } from '@support-desk/shared';
+import type { TicketListItemResponse, TicketStatus } from '@support-desk/shared';
 import { TICKET_STATUS_APPEARANCE } from '@/entities/ticket/ticket-status-appearance';
 import { useBoardColumn, type BoardFilters } from '@/services/ticket.service';
 import { describeFailure } from '@/shared/api/api-error';
@@ -16,10 +16,10 @@ interface BoardColumnProps {
   filters: BoardFilters;
   hasActiveFilters: boolean;
   /** The card being dragged, if any. */
-  draggedTicket: TicketResponse | null;
+  draggedTicket: TicketListItemResponse | null;
   ticketToFocus: { ticketId: string; status: TicketStatus } | null;
   onFocusTaken: () => void;
-  onMove: (ticket: TicketResponse, newStatus: TicketStatus) => void;
+  onMove: (ticket: TicketListItemResponse, newStatus: TicketStatus) => void;
 }
 
 export function BoardColumn({

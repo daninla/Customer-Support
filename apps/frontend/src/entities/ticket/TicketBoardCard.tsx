@@ -1,9 +1,9 @@
-import type { TicketResponse } from '@support-desk/shared';
+import type { TicketListItemResponse } from '@support-desk/shared';
 import { Link } from 'react-router';
 import { formatTicketNumber } from './ticket-number';
 import { TicketPriorityLabel } from './TicketPriorityLabel';
 
-export function TicketBoardCard({ ticket }: { ticket: TicketResponse }) {
+export function TicketBoardCard({ ticket }: { ticket: TicketListItemResponse }) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs text-muted-foreground tabular-nums">

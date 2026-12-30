@@ -5,7 +5,7 @@ test('an admin creates, edits, assigns, finds and deletes a ticket', async ({ pa
   const title = `Admin scenario ${Date.now()}`;
   const editedTitle = `${title} edited`;
   await signInAs(page, 'Iryna Shevchenko');
-  await createTicket(page, title);
+  await createTicket(page, title, 'Maksym Bondar');
 
   await page.getByRole('link', { name: 'Edit' }).click();
   await page.getByLabel('Title').fill(editedTitle);
@@ -13,7 +13,9 @@ test('an admin creates, edits, assigns, finds and deletes a ticket', async ({ pa
   await expect(page.getByText('edited title')).toBeVisible();
 
   await chooseOption(page, 'Assignee', 'Sofia Melnyk');
-  await expect(page.getByText('assigned the ticket to Sofia Melnyk')).toBeVisible();
+  await expect(
+    page.getByText('reassigned the ticket from Maksym Bondar to Sofia Melnyk'),
+  ).toBeVisible();
 
   await page.goto(`/tickets?search=${encodeURIComponent(editedTitle)}`);
   const ticketRow = page.getByRole('row').filter({ hasText: editedTitle });

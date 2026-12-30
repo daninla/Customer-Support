@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderApp } from './testing/render-app';
 import { agent, apiError, fakeSupportDeskApi } from './testing/support-desk-api';
 
@@ -33,6 +33,34 @@ describe('signing in', () => {
       email: agent.email,
       password: 'DemoAgent123!',
     });
+  });
+
+  it('offers no demo accounts when the build hides them', async () => {
+    vi.stubEnv('VITE_SHOW_DEMO_ACCOUNTS', 'false');
+    fakeSupportDeskApi({ signedInUser: null });
+    renderApp('/sign-in');
+
+    await screen.findByRole('button', { name: 'Sign in' });
+
+    expect(screen.queryByRole('region', { name: 'Demo accounts' })).toBeNull();
+    expect(screen.queryByText('DemoAdmin123!')).toBeNull();
+  });
+
+  it('asks to wait after too many attempts', async () => {
+    fakeSupportDeskApi({
+      signedInUser: null,
+      override: (call) =>
+        call.path === '/auth/login' ? apiError(429, 'TOO_MANY_REQUESTS') : undefined,
+    });
+    const { user } = renderApp('/sign-in');
+
+    await user.type(await screen.findByLabelText('Email'), 'admin@support-desk.example');
+    await user.type(screen.getByLabelText('Password'), 'wrong password');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'Too many attempts. Wait a minute and try again.',
+    );
   });
 
   it('explains wrong credentials without showing server text', async () => {

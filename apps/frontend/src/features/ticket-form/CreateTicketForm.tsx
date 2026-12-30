@@ -1,7 +1,7 @@
 import { useCurrentUser } from '@/services/auth.service';
 import { useCreateTicket } from '@/services/ticket.service';
 import { AssigneeField } from './AssigneeField';
-import { TicketForm } from './TicketForm';
+import { createTicketWithAssigneeSchema, TicketForm } from './TicketForm';
 
 const EMPTY_TICKET = {
   title: '',
@@ -14,17 +14,17 @@ const EMPTY_TICKET = {
 export function CreateTicketForm() {
   const { data: currentUser } = useCurrentUser();
   const { mutateAsync: createTicket } = useCreateTicket();
+  // An agent's ticket is always assigned to them, so only an Admin is asked.
+  const isAskedForAssignee = currentUser?.role === 'ADMIN';
 
   return (
     <TicketForm
       savedValues={EMPTY_TICKET}
       submitLabel="Create ticket"
       cancelAddress="/tickets"
+      validationSchema={isAskedForAssignee ? createTicketWithAssigneeSchema : undefined}
       save={async (newTicket) => `/tickets/${(await createTicket(newTicket)).id}`}
-      // An agent's ticket is always assigned to them, so only an Admin is asked.
-      renderExtraFields={(control) =>
-        currentUser?.role === 'ADMIN' && <AssigneeField control={control} />
-      }
+      renderExtraFields={(control) => isAskedForAssignee && <AssigneeField control={control} />}
     />
   );
 }

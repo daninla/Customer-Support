@@ -6,7 +6,7 @@ import {
   type CollisionDetection,
   type KeyboardCoordinateGetter,
 } from '@dnd-kit/core';
-import { ticketStatusSchema, type TicketResponse } from '@support-desk/shared';
+import { ticketStatusSchema, type TicketListItemResponse } from '@support-desk/shared';
 import { formatTicketNumber } from '@/entities/ticket/ticket-number';
 import { TICKET_STATUS_APPEARANCE } from '@/entities/ticket/ticket-status-appearance';
 
@@ -48,7 +48,7 @@ const columnName = (columnId: unknown) =>
   TICKET_STATUS_APPEARANCE[ticketStatusSchema.parse(columnId)].label;
 
 const ticketName = (dragged: { data: { current?: unknown } }) =>
-  formatTicketNumber((dragged.data.current as { ticket: TicketResponse }).ticket.number);
+  formatTicketNumber((dragged.data.current as { ticket: TicketListItemResponse }).ticket.number);
 
 // The library's own messages read out internal ids.
 export const dragAnnouncements: Announcements = {

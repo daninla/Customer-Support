@@ -6,6 +6,7 @@ import type {
   RecentActivityEntryResponse,
   StatsSummaryResponse,
   TicketDistributionResponse,
+  TicketListItemResponse,
   TicketTrendResponse,
   TicketResponse,
 } from '@support-desk/shared';
@@ -110,11 +111,21 @@ export const workload: AgentWorkloadListResponse = [
   { agent: { id: agent.id, name: agent.name, email: agent.email }, activeTicketCount: 19 },
 ];
 
+/** The list leaves descriptions out, as the API does. */
+function asListItem(ticket: TicketResponse): TicketListItemResponse {
+  const listItem: Partial<TicketResponse> = { ...ticket };
+  delete listItem.description;
+  return listItem as TicketListItemResponse;
+}
+
 export function ticketPage(
   items: TicketResponse[],
   { page = 1, totalItems = items.length, totalPages = Math.ceil(totalItems / 20) } = {},
 ): FakeApiReply {
-  return { status: 200, body: { items, page, pageSize: 20, totalItems, totalPages } };
+  return {
+    status: 200,
+    body: { items: items.map(asListItem), page, pageSize: 20, totalItems, totalPages },
+  };
 }
 
 export function apiError(status: number, code: string, details: unknown = null): FakeApiReply {
@@ -172,6 +183,8 @@ export function fakeSupportDeskApi({
         return { status: 200, body: workload };
       case 'GET /users':
         return { status: 200, body: [agent] };
+      case 'GET /users/agent-names':
+        return { status: 200, body: [{ id: agent.id, name: agent.name }] };
       case 'GET /tickets':
         return tickets(call);
       case `GET /tickets/${ticket.id}`:

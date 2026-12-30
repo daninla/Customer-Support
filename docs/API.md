@@ -10,6 +10,7 @@ Base path `/api`, JSON. Every endpoint except `POST /auth/login` and `POST /auth
 | `POST /auth/logout` | Anyone | Clear the cookie, 204 |
 | `GET /auth/me` | Signed in | Current user |
 | `GET /users` | Admin | Users; filter `role` |
+| `GET /users/agent-names` | Signed in | `{ id, name }` of every support agent |
 | `GET /users/:userId` | Admin | One user |
 | `POST /users` | Admin | Create a user |
 | `GET /tickets` | Signed in | Page of tickets |
@@ -44,6 +45,8 @@ Every signed-in user reads every ticket. Changing or commenting requires being i
 
 Always add `id` as the last sort key so that pages do not overlap. The board requests every column separately with `status` and `pageSize=20`; "Show more" requests the next page.
 
+List items have no `description`; `GET /tickets/:ticketId` returns it.
+
 ```json
 { "items": [], "page": 1, "pageSize": 20, "totalItems": 0, "totalPages": 0 }
 ```
@@ -69,7 +72,7 @@ Always add `id` as the last sort key so that pages do not overlap. The board req
 ```
 
 ## Creating a ticket
-- Admin may pass `assigneeId`; without it the ticket is unassigned.
+- Admin must pass `assigneeId`.
 - For a Support Agent the server sets the assignee to them. Passing another agent's id is 403.
 
 ## Errors
@@ -86,6 +89,7 @@ Always add `id` as the last sort key so that pages do not overlap. The board req
 | 404 | `TICKET_NOT_FOUND`, `USER_NOT_FOUND`, `ROUTE_NOT_FOUND` |
 | 413 | `PAYLOAD_TOO_LARGE` |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` |
+| 429 | `TOO_MANY_REQUESTS` |
 | 409 | `STATUS_TRANSITION_NOT_ALLOWED`, `TICKET_RESOLVED`, `TICKET_CHANGED_MEANWHILE`, `EMAIL_ALREADY_USED` |
 | 422 | `ASSIGNEE_IS_NOT_AGENT` |
 | 500 | `INTERNAL_ERROR`, without internal details |

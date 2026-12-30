@@ -5,9 +5,6 @@ import { Field, FieldError, FieldLabel } from '@/shared/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import type { TicketFormControl } from './TicketForm';
 
-// A select item cannot have an empty value.
-const NOBODY = 'unassigned';
-
 /** Render only for an Admin: the list of agents is refused to everybody else. */
 export function AssigneeField({ control }: { control: TicketFormControl }) {
   const {
@@ -23,15 +20,17 @@ export function AssigneeField({ control }: { control: TicketFormControl }) {
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor="assigneeId">Assignee</FieldLabel>
-          <Select
-            value={field.value ?? NOBODY}
-            onValueChange={(chosenId) => field.onChange(chosenId === NOBODY ? undefined : chosenId)}
-          >
-            <SelectTrigger id="assigneeId" className="w-full">
-              <SelectValue />
+          <Select value={field.value ?? ''} onValueChange={field.onChange}>
+            <SelectTrigger
+              id="assigneeId"
+              // Lets the form move focus here when nothing was chosen.
+              ref={field.ref}
+              aria-invalid={fieldState.invalid}
+              className="w-full"
+            >
+              <SelectValue placeholder="Choose an assignee" />
             </SelectTrigger>
             <SelectContent position="popper">
-              <SelectItem value={NOBODY}>Unassigned</SelectItem>
               {supportAgents?.map((agent) => (
                 <SelectItem key={agent.id} value={agent.id}>
                   {agent.name}

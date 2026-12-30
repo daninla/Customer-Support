@@ -53,7 +53,12 @@ describe('tickets', () => {
     const response = await api()
       .post('/api/tickets')
       .set('Cookie', cookie)
-      .send({ ...newTicket, ...overrides })
+      .send({
+        ...newTicket,
+        // An Admin has to name an assignee; an agent is assigned to themselves.
+        ...(cookie === adminCookie && { assigneeId: agentId }),
+        ...overrides,
+      })
       .expect(201);
     return ticketSchema.parse(response.body);
   }
@@ -75,6 +80,14 @@ describe('tickets', () => {
     }));
   }
 
+  /** An Admin cannot create a ticket without an assignee, but may take the assignee away. */
+  async function createUnassignedTicket(overrides: object = {}) {
+    const { id } = await createTicket(overrides);
+    const response = await patch(`${id}/assignee`, { assigneeId: null }).expect(200);
+    await prisma.activityEntry.deleteMany({ where: { ticketId: id, type: 'ASSIGNEE_CHANGED' } });
+    return ticketSchema.parse(response.body);
+  }
+
   const readTicket = (ticketId: string) =>
     prisma.ticket.findUniqueOrThrow({ where: { id: ticketId } });
 
@@ -87,13 +100,27 @@ describe('tickets', () => {
   }
 
   describe('creating', () => {
-    it('creates an open, unassigned ticket for an Admin and logs it once', async () => {
+    it('requires an assignee from an Admin and saves nothing without one', async () => {
+      const response = await api()
+        .post('/api/tickets')
+        .set('Cookie', adminCookie)
+        .send(newTicket)
+        .expect(400);
+
+      expect(response.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'assigneeId', message: 'Choose an assignee.' }],
+      });
+      expect(await prisma.ticket.count()).toBe(0);
+    });
+
+    it('creates an open ticket for an Admin and logs it once', async () => {
       const ticket = await createTicket({ customerEmail: '  OLENA@Example.com ' });
 
       expect(ticket).toMatchObject({
         status: 'OPEN',
         priority: 'MEDIUM',
-        assignee: null,
+        assignee: { id: agentId },
         customerEmail: 'olena@example.com',
         allowedNextStatuses: ['IN_PROGRESS', 'RESOLVED', 'CLOSED'],
         permissions: { canEdit: true, canAssign: true, canDelete: true, canComment: true },
@@ -308,7 +335,7 @@ describe('tickets', () => {
 
   describe('assigning', () => {
     it('assigns, reassigns and unassigns, logging agent names once per change', async () => {
-      const { id } = await createTicket();
+      const { id } = await createUnassignedTicket();
       await prisma.user.update({ where: { id: otherAgentId }, data: { name: 'Other Agent' } });
 
       await patch(`${id}/assignee`, { assigneeId: agentId }).expect(200);
@@ -335,7 +362,7 @@ describe('tickets', () => {
     });
 
     it('rejects an Admin or an unknown user as assignee', async () => {
-      const { id } = await createTicket();
+      const { id } = await createUnassignedTicket();
 
       const admin = await patch(`${id}/assignee`, { assigneeId: adminId }).expect(422);
       const unknown = await patch(`${id}/assignee`, { assigneeId: UNKNOWN_ID }).expect(404);
@@ -420,12 +447,40 @@ describe('tickets', () => {
     it('is listed by filtering on its assignee, apart from "My tickets"', async () => {
       await createTicket({ title: 'Theirs', assigneeId: otherAgentId });
       await createTicket({ title: 'Mine', assigneeId: agentId });
-      await createTicket({ title: 'Nobody' });
+      await createUnassignedTicket({ title: 'Nobody' });
 
       expect(await listTitles('', agentCookie)).toEqual(['Nobody', 'Mine', 'Theirs']);
       expect(await listTitles(`assigneeId=${otherAgentId}`, agentCookie)).toEqual(['Theirs']);
       expect(await listTitles('assigneeId=unassigned', agentCookie)).toEqual(['Nobody']);
       expect(await listTitles(`assigneeId=${agentId}`, agentCookie)).toEqual(['Mine']);
+    });
+  });
+
+  describe('the list', () => {
+    it('leaves out descriptions, which the single ticket still has', async () => {
+      const { id } = await createTicket();
+
+      const list = await api().get('/api/tickets').set('Cookie', adminCookie).expect(200);
+      const single = await api().get(`/api/tickets/${id}`).set('Cookie', adminCookie).expect(200);
+
+      expect(list.body.items[0]).not.toHaveProperty('description');
+      expect(single.body.description).toBe(newTicket.description);
+    });
+
+    it('sorts titles alphabetically whatever their letter case, and still searches them', async () => {
+      for (const title of ['banana', 'Cherry', 'apple', 'Zebra', 'Éclair']) {
+        await createTicket({ title });
+      }
+
+      expect(await listTitles('sortBy=title&sortDirection=asc')).toEqual([
+        'apple',
+        'banana',
+        'Cherry',
+        'Éclair',
+        'Zebra',
+      ]);
+      expect(await listTitles('search=CHER')).toEqual(['Cherry']);
+      expect(await listTitles(`search=${encodeURIComponent('éCL')}`)).toEqual(['Éclair']);
     });
   });
 
@@ -454,7 +509,10 @@ describe('tickets', () => {
     beforeEach(async () => {
       await createTicket({ title: 'Alpha', priority: 'LOW', assigneeId: agentId });
       await createTicket({ title: 'Bravo', priority: 'URGENT', assigneeId: otherAgentId });
-      await createTicket({ title: 'Charlie 100%', customerEmail: 'first_last@example.com' });
+      await createUnassignedTicket({
+        title: 'Charlie 100%',
+        customerEmail: 'first_last@example.com',
+      });
       const delta = await createTicket({ title: 'Delta', priority: 'HIGH', assigneeId: agentId });
       await patch(`${delta.id}/status`, {
         status: 'RESOLVED',

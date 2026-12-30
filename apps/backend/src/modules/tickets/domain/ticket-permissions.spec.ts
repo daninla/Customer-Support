@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ActionNotAllowedError } from '../../../common/domain/access.errors.js';
+import { ValidationFailedError } from '../../../common/domain/validation-failed.error.js';
 import {
   canAssignTickets,
   canCommentOnTicket,
@@ -76,7 +77,7 @@ describe('ticket permissions', () => {
     expect(() => chooseAssigneeIdForNewTicket(otherAgent.id, assignedAgent)).toThrow(
       ActionNotAllowedError,
     );
-    expect(chooseAssigneeIdForNewTicket(undefined, admin)).toBeNull();
+    expect(() => chooseAssigneeIdForNewTicket(undefined, admin)).toThrow(ValidationFailedError);
     expect(chooseAssigneeIdForNewTicket(otherAgent.id, admin)).toBe(otherAgent.id);
   });
 

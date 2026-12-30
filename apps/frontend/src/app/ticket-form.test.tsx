@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { FakeApiCall } from '@/services/fake-api';
-import { renderApp } from './testing/render-app';
+import { chooseAssignee, renderApp } from './testing/render-app';
 import { agent, apiError, buildTicket, fakeSupportDeskApi } from './testing/support-desk-api';
 
 const ticket = buildTicket();
@@ -24,7 +24,7 @@ async function fillNewTicket(user: ReturnType<typeof renderApp>['user']) {
 
 describe('create ticket page', () => {
   it('creates a ticket and opens it without warning about unsaved changes', async () => {
-    const calls = fakeSupportDeskApi({ override: createReply });
+    const calls = fakeSupportDeskApi({ signedInUser: agent, override: createReply });
     const { user, router } = renderApp('/tickets/new');
     await fillNewTicket(user);
 
@@ -46,13 +46,28 @@ describe('create ticket page', () => {
     const { user } = renderApp('/tickets/new');
     await fillNewTicket(user);
 
-    await user.click(screen.getByRole('combobox', { name: 'Assignee' }));
-    await user.click(await screen.findByRole('option', { name: 'Maksym Bondar' }));
+    await chooseAssignee(user);
     await user.click(screen.getByRole('button', { name: 'Create ticket' }));
 
     await waitFor(() =>
       expect(sent(calls, 'POST')[0]?.body).toMatchObject({ assigneeId: agent.id }),
     );
+  });
+
+  it('does not create an admin’s ticket without an assignee', async () => {
+    const calls = fakeSupportDeskApi({ override: createReply });
+    const { user } = renderApp('/tickets/new');
+    await fillNewTicket(user);
+
+    await user.click(screen.getByRole('button', { name: 'Create ticket' }));
+
+    expect(await screen.findByText('Choose an assignee.')).toBeDefined();
+    const assignee = screen.getByRole('combobox', { name: 'Assignee' });
+    expect(assignee.getAttribute('aria-invalid')).toBe('true');
+    expect(sent(calls, 'POST')).toHaveLength(0);
+    await user.click(assignee);
+    await screen.findByRole('option', { name: 'Maksym Bondar' });
+    expect(screen.queryByRole('option', { name: 'Unassigned' })).toBeNull();
   });
 
   it('gives an agent no assignee field', async () => {
@@ -94,6 +109,7 @@ describe('create ticket page', () => {
     });
     const { user } = renderApp('/tickets/new');
     await fillNewTicket(user);
+    await chooseAssignee(user);
 
     await user.click(screen.getByRole('button', { name: 'Create ticket' }));
 

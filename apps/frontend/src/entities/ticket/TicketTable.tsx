@@ -1,4 +1,4 @@
-import type { SortDirection, TicketResponse, TicketSortField } from '@support-desk/shared';
+import type { SortDirection, TicketListItemResponse, TicketSortField } from '@support-desk/shared';
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from 'lucide-react';
 import { Link } from 'react-router';
@@ -11,7 +11,7 @@ import { TicketStatusBadge } from './TicketStatusBadge';
 
 // Sorting and paging happen on the server, so the table needs no optional features.
 const features = tableFeatures({});
-const columnHelper = createColumnHelper<typeof features, TicketResponse>();
+const columnHelper = createColumnHelper<typeof features, TicketListItemResponse>();
 
 const columns = columnHelper.columns([
   columnHelper.accessor('number', {
@@ -49,6 +49,10 @@ const columns = columnHelper.columns([
     cell: ({ row }) =>
       row.original.assignee?.name ?? <span className="text-muted-foreground">Unassigned</span>,
   }),
+  columnHelper.accessor('createdAt', {
+    header: 'Created',
+    cell: ({ row }) => <span className="tabular-nums">{formatDate(row.original.createdAt)}</span>,
+  }),
   columnHelper.accessor('updatedAt', {
     header: 'Updated',
     cell: ({ row }) => <span className="tabular-nums">{formatDate(row.original.updatedAt)}</span>,
@@ -59,17 +63,19 @@ const SORT_FIELD_BY_COLUMN: Partial<Record<string, TicketSortField>> = {
   title: 'title',
   status: 'status',
   priority: 'priority',
+  createdAt: 'createdAt',
   updatedAt: 'updatedAt',
 };
 
 // The table drops its least important columns when the space beside the sidebar is narrow.
 const RESPONSIVE_CLASS_BY_COLUMN: Partial<Record<string, string>> = {
   assignee: 'hidden @2xl:table-cell',
+  createdAt: 'hidden @3xl:table-cell',
   updatedAt: 'hidden @3xl:table-cell',
 };
 
 interface TicketTableProps {
-  tickets: TicketResponse[];
+  tickets: TicketListItemResponse[];
   sortBy: TicketSortField;
   sortDirection: SortDirection;
   onSortByColumn: (sortField: TicketSortField) => void;

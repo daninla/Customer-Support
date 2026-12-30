@@ -11,6 +11,10 @@ describe('readEnvironment', () => {
     expect(readEnvironment(completeVariables).PORT).toBe(3000);
   });
 
+  it('allows 10 sign-in attempts per minute unless told otherwise', () => {
+    expect(readEnvironment(completeVariables).LOGIN_ATTEMPTS_PER_MINUTE).toBe(10);
+  });
+
   it('rejects a short JWT secret', () => {
     expect(() => readEnvironment({ ...completeVariables, JWT_SECRET: 'short' })).toThrow();
   });
