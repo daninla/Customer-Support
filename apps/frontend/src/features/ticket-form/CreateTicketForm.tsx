@@ -17,7 +17,7 @@ export function CreateTicketForm() {
 
   return (
     <TicketForm
-      initialValues={EMPTY_TICKET}
+      savedValues={EMPTY_TICKET}
       submitLabel="Create ticket"
       cancelAddress="/tickets"
       save={async (newTicket) => `/tickets/${(await createTicket(newTicket)).id}`}

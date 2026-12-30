@@ -35,7 +35,8 @@ const isFieldName = (name: string): name is (typeof FIELD_NAMES)[number] =>
 export type TicketFormControl = Control<CreateTicketRequestInput, unknown, CreateTicketRequest>;
 
 interface TicketFormProps {
-  initialValues: CreateTicketRequestInput;
+  /** What is stored now. Fields the user has not changed follow it when it changes. */
+  savedValues: CreateTicketRequestInput;
   submitLabel: string;
   cancelAddress: string;
   /** Saves the ticket and answers with the address to show afterwards. */
@@ -46,7 +47,7 @@ interface TicketFormProps {
 
 /** The fields, validation and leaving rules shared by creating and editing a ticket. */
 export function TicketForm({
-  initialValues,
+  savedValues,
   submitLabel,
   cancelAddress,
   save,
@@ -58,12 +59,16 @@ export function TicketForm({
     control,
     handleSubmit,
     setError,
-    formState: { errors, isDirty, isSubmitting },
+    formState: { errors, isDirty },
   } = useForm<CreateTicketRequestInput, unknown, CreateTicketRequest>({
     resolver: zodResolver(createTicketRequestSchema, { error: describeInvalidTicketField }),
-    defaultValues: initialValues,
+    defaultValues: savedValues,
+    values: savedValues,
+    resetOptions: { keepDirtyValues: true, keepErrors: true, keepIsSubmitted: true },
   });
   const [failureOfWholeForm, setFailureOfWholeForm] = useState<string>();
+  // Not the form's `isSubmitting`: that is cleared when the saved ticket arrives, too early.
+  const [isSaving, setIsSaving] = useState(false);
   // A ref, because the redirect after saving happens before the form could render as clean.
   const isSaved = useRef(false);
   const hasUnsavedChanges = useCallback(() => isDirty && !isSaved.current, [isDirty]);
@@ -82,12 +87,14 @@ export function TicketForm({
 
   const saveAndLeave = async (ticket: CreateTicketRequest) => {
     setFailureOfWholeForm(undefined);
+    setIsSaving(true);
     try {
       const nextAddress = await save(ticket);
       isSaved.current = true;
       await navigate(nextAddress);
     } catch (failure) {
       showSaveFailure(failure);
+      setIsSaving(false);
     }
   };
 
@@ -157,7 +164,7 @@ export function TicketForm({
           <Button asChild variant="outline">
             <Link to={cancelAddress}>Cancel</Link>
           </Button>
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" disabled={isSaving}>
             {submitLabel}
           </Button>
         </div>

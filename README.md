@@ -30,6 +30,7 @@ Open http://localhost:8080. The API applies database migrations when it starts. 
 ```bash
 pnpm install
 docker compose up -d postgres
+pnpm --filter @support-desk/shared build
 pnpm --filter @support-desk/backend build
 pnpm --filter @support-desk/backend db:migrate
 pnpm --filter @support-desk/backend db:seed

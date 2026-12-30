@@ -10,6 +10,7 @@ import { Skeleton } from '@/shared/ui/skeleton';
 
 interface TicketLoaderProps {
   ticketId: string;
+  shouldAlwaysReadAgain?: boolean;
   children: (ticket: TicketResponse) => ReactNode;
 }
 
@@ -18,8 +19,12 @@ function isMissingTicket(failure: unknown): boolean {
   return failure instanceof ApiError && (failure.status === 404 || failure.status === 400);
 }
 
-export function TicketLoader({ ticketId, children }: TicketLoaderProps) {
-  const { data: ticket, error, refetch: loadTicketAgain } = useTicket(ticketId);
+export function TicketLoader({ ticketId, shouldAlwaysReadAgain, children }: TicketLoaderProps) {
+  const {
+    data: ticket,
+    error,
+    refetch: loadTicketAgain,
+  } = useTicket(ticketId, { shouldAlwaysReadAgain });
 
   if (isMissingTicket(error)) {
     return (

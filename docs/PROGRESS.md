@@ -2,7 +2,7 @@
 
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
-**Current stage:** 10, E2E and final review
+**Current stage:** Complete
 **Waiting for the user:** nothing
 
 | Stage | Status |
@@ -19,7 +19,7 @@ The lead agent updates this file after every stage. Write only what was actually
 | 7 Ticket page and forms | Done |
 | 8 Kanban board | Done |
 | 9 Dashboard and team | Done |
-| 10 E2E and final review | In progress |
+| 10 E2E and final review | Done |
 
 ## Log
 
@@ -32,6 +32,13 @@ Checks run and results:
 Problems found and fixed:
 Not verified:
 ```
+
+### Stage 10: E2E and final review (2026-12-30)
+Done: Playwright scenarios, README, final review by `test-reviewer`.
+Checks run and results: lint, typecheck, unit, integration and component tests, build, format check, E2E pass; from a clean clone: Compose up, seed, host migrate, seed and tests pass.
+Problems found and fixed: README build order, stale edit form, untested length limits.
+Not verified: `pnpm dev`, real phones, other browsers, screen readers. The owner reported errors when creating and editing tickets; not reproduced.
+Known limits: emails with a non-Latin domain are rejected; typed text is lost when the session expires.
 
 ### Stage 9: Dashboard and team (2026-12-30)
 Done: dashboard as the start page, Admin-only team page with the create-user form.

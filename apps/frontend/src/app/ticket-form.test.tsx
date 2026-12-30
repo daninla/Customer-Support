@@ -165,6 +165,100 @@ describe('edit ticket page', () => {
     expect(Object.keys(sent(calls, 'PATCH')[0]?.body as object)).toEqual(['title']);
   });
 
+  it('shows the fresh ticket when Edit is opened after somebody else changed it', async () => {
+    let savedTicket = ticket;
+    fakeSupportDeskApi({
+      override: (call) =>
+        call.path === `/tickets/${ticket.id}` ? { status: 200, body: savedTicket } : undefined,
+    });
+    const { user } = renderApp(`/tickets/${ticket.id}`);
+    const editLink = await screen.findByRole('link', { name: 'Edit ticket' });
+    savedTicket = buildTicket({ title: 'Renamed by a colleague' });
+
+    await user.click(editLink);
+
+    await waitFor(() => expect(field('Title').value).toBe('Renamed by a colleague'));
+  });
+
+  it('updates untouched fields from a later read and keeps what is being typed', async () => {
+    let savedTicket = ticket;
+    const calls = fakeSupportDeskApi({
+      override: (call) =>
+        call.path.startsWith(`/tickets/${ticket.id}`)
+          ? { status: 200, body: savedTicket }
+          : undefined,
+    });
+    const { user, router } = renderApp(editAddress);
+    await findForm();
+    await user.clear(field('Title'));
+    await user.type(field('Title'), 'Export is broken');
+
+    savedTicket = buildTicket({
+      title: 'Renamed by a colleague',
+      description: 'Rewritten by a colleague.',
+      priority: 'URGENT',
+    });
+    act(() => {
+      window.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await waitFor(() => expect(field('Description').value).toBe('Rewritten by a colleague.'));
+    expect(screen.getByRole('combobox', { name: 'Priority' }).textContent).toBe('Urgent');
+    expect(field('Title').value).toBe('Export is broken');
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/tickets/${ticket.id}`));
+    expect(sent(calls, 'PATCH').map((call) => call.body)).toEqual([{ title: 'Export is broken' }]);
+  });
+
+  it('cannot be saved a second time while the first save is finishing', async () => {
+    let isSaved = false;
+    fakeSupportDeskApi({
+      override: (call) => {
+        if (call.method === 'PATCH') {
+          isSaved = true;
+          return { status: 200, body: buildTicket({ title: 'Export is broken' }) };
+        }
+        // The reload that follows the save never answers.
+        if (isSaved && call.path === `/tickets/${ticket.id}`) return new Promise<never>(() => {});
+        return undefined;
+      },
+    });
+    const { user } = renderApp(editAddress);
+    await findForm();
+    await user.clear(field('Title'));
+    await user.type(field('Title'), 'Export is broken');
+    const saveButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Save changes' });
+
+    await user.click(saveButton);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+
+    expect(saveButton.disabled).toBe(true);
+  });
+
+  it('still warns about unsaved changes after a later read', async () => {
+    let savedTicket = ticket;
+    fakeSupportDeskApi({
+      override: (call) =>
+        call.path === `/tickets/${ticket.id}` ? { status: 200, body: savedTicket } : undefined,
+    });
+    const { user } = renderApp(editAddress);
+    await findForm();
+    await user.clear(field('Title'));
+    await user.type(field('Title'), 'Export is broken');
+    savedTicket = buildTicket({ description: 'Rewritten by a colleague.' });
+    act(() => {
+      window.dispatchEvent(new Event('visibilitychange'));
+    });
+    await waitFor(() => expect(field('Description').value).toBe('Rewritten by a colleague.'));
+
+    await user.click(screen.getByRole('link', { name: 'Cancel' }));
+
+    const dialog = within(await screen.findByRole('alertdialog'));
+    await user.click(dialog.getByRole('button', { name: 'Keep editing' }));
+    expect(field('Title').value).toBe('Export is broken');
+  });
+
   it('goes back without a request when nothing was changed', async () => {
     const calls = fakeSupportDeskApi();
     const { user, router } = renderApp(editAddress);

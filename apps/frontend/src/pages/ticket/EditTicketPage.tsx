@@ -8,7 +8,7 @@ export function EditTicketPage() {
   const { ticketId = '' } = useParams();
 
   return (
-    <TicketLoader key={ticketId} ticketId={ticketId}>
+    <TicketLoader key={ticketId} ticketId={ticketId} shouldAlwaysReadAgain>
       {(ticket) =>
         ticket.permissions.canEdit ? (
           <EditTicketForm ticket={ticket} />

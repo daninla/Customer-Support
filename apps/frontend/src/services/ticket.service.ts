@@ -72,8 +72,13 @@ export function useTickets(filters: TicketListFilters) {
 
 const ticketUrl = (ticketId: string) => `/tickets/${encodeURIComponent(ticketId)}`;
 
-export function useTicket(ticketId: string) {
+export function useTicket(ticketId: string, { shouldAlwaysReadAgain = false } = {}) {
+  // Otherwise a ticket read a moment ago is taken from the cache without asking the server.
+  const whenToReadAgain = shouldAlwaysReadAgain ? 'always' : true;
+
   return useQuery({
+    refetchOnMount: whenToReadAgain,
+    refetchOnWindowFocus: whenToReadAgain,
     queryKey: ticketKeys.detail(ticketId),
     queryFn: ({ signal }) => request<TicketResponse>({ url: ticketUrl(ticketId), signal }),
   });
