@@ -72,3 +72,14 @@ The "Alternative" column lists what was rejected.
 | P15 | New packages: `@nestjs/jwt`, `cookie-parser`, `bcrypt`; tooling: `tsx`, `jsdom`, `@testing-library/user-event`, `@hookform/resolvers`, `eslint-plugin-react-hooks`, `@fontsource-variable/geist` | Other packages |
 | P17 | Creating a ticket with an assignee logs only `TICKET_CREATED` | Also log `ASSIGNEE_CHANGED` |
 | P18 | The board view hides and ignores the status filter | The filter leaves only that column |
+
+## Open: asked at completion, not answered
+
+The application currently does what the second column says.
+
+| # | Proposal | Alternative |
+|---|---|---|
+| P19 | Concurrent edits of fields other than status: the last write wins | Detect the conflict and answer 409 |
+| P20 | Emails with a non-Latin domain are rejected | Accept them |
+| P21 | Text typed in a form is lost when the session expires | Keep it until the user signs in again |
+

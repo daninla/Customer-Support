@@ -3,7 +3,7 @@
 The lead agent updates this file after every stage. Write only what was actually done and observed.
 
 **Current stage:** Complete
-**Waiting for the user:** nothing
+**Waiting for the user:** P19-P21 in `DECISIONS.md`
 
 | Stage | Status |
 |---|---|
@@ -37,7 +37,9 @@ Not verified:
 Done: Playwright scenarios, README, final review by `test-reviewer`.
 Checks run and results: lint, typecheck, unit, integration and component tests, build, format check, E2E pass; from a clean clone: Compose up, seed, host migrate, seed and tests pass.
 Problems found and fixed: README build order, stale edit form, untested length limits.
-Not verified: `pnpm dev`, real phones, other browsers, screen readers. The owner reported errors when creating and editing tickets; not reproduced.
+Also: every screen walked by script for an admin and an agent at 375 and 1440 px in both themes (no errors or horizontal overflow; three screenshots viewed); a status change reached the list, board, history and dashboard; `pnpm dev` serves the app and signs in.
+Fixed after that: nginx let a browser reuse an old build after a rebuild.
+Not verified: real phones, other browsers, screen readers. The owner reported errors when creating and editing tickets; not reproduced.
 Known limits: emails with a non-Latin domain are rejected; typed text is lost when the session expires.
 
 ### Stage 9: Dashboard and team (2026-12-30)
