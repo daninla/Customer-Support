@@ -90,7 +90,7 @@ describe('buildSeedDataset', () => {
           assigneeName = entry.newValue;
         }
         if (entry.type === 'COMMENT_ADDED') expect(status).not.toBe('RESOLVED');
-        else lastTicketChange = entry.createdAt;
+        lastTicketChange = entry.createdAt;
       }
 
       expect(status).toBe(ticket.status);

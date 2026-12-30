@@ -122,7 +122,7 @@ model ActivityEntry {
 | DETAILS_UPDATED | null | changed field names, comma separated |
 | COMMENT_ADDED | null | null |
 
-The agent's name, not the id, is stored so that history stays readable on its own. `DETAILS_UPDATED` and `COMMENT_ADDED` are Proposed, see `DECISIONS.md`.
+The agent's name, not the id, is stored so that history stays readable on its own.
 
 ## Seed
 

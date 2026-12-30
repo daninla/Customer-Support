@@ -1,7 +1,7 @@
 import type { TicketStatus, UserRole } from '@support-desk/shared';
 import { ActionNotAllowedError } from '../../../common/domain/access.errors.js';
 import type { CurrentUser } from '../../../common/domain/current-user.js';
-import { AssigneeIsNotAgentError } from './ticket.errors.js';
+import { AssigneeIsNotAgentError, TicketResolvedError } from './ticket.errors.js';
 import type { Ticket } from './ticket.js';
 
 /** Which tickets a user may see. Every repository that filters tickets builds its query from this. */
@@ -33,6 +33,10 @@ export function canDeleteTickets(user: CurrentUser): boolean {
 
 export function doesStatusAcceptComments(status: TicketStatus): boolean {
   return status !== 'RESOLVED';
+}
+
+export function ensureStatusAcceptsComments(status: TicketStatus): void {
+  if (!doesStatusAcceptComments(status)) throw new TicketResolvedError();
 }
 
 export function canCommentOnTicket(ticket: Ticket, user: CurrentUser): boolean {

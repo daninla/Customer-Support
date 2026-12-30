@@ -120,7 +120,8 @@ function buildTicketWithHistory(plan: TicketPlan, ticketPosition: number, startO
     const occurredAt = new Date(createdAt.getTime() + timeBetweenSteps * (stepPosition + 1));
     const actorId = step.actor.id;
 
-    // A comment does not touch the ticket row, so it leaves `updatedAt` as it was.
+    // Every step, comments included, updates the ticket.
+    ticket.updatedAt = occurredAt;
     if (step.kind === 'COMMENT') {
       comments.push({
         id: seedId(3, (ticketPosition + 1) * 100 + comments.length),
@@ -133,7 +134,6 @@ function buildTicketWithHistory(plan: TicketPlan, ticketPosition: number, startO
       return;
     }
 
-    ticket.updatedAt = occurredAt;
     switch (step.kind) {
       case 'ASSIGN': {
         const newAssigneeName = step.assignee?.name ?? null;

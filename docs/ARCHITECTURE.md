@@ -45,7 +45,7 @@ src/
   common/                 current-user decorator, guards, exception filter, Zod pipe
     domain/               DomainError and the CurrentUser type, plain TypeScript
   config/                 environment variables validated at start
-  database/               PrismaService
+  database/               PrismaService and the two Prisma fragments repositories share: ticket row lock, visibility filter
   modules/
     auth/  users/  tickets/  comments/  activity/  stats/
 ```

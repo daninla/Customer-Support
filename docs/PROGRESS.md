@@ -13,7 +13,7 @@ The lead agent updates this file after every stage. Write only what was actually
 | 2 Contract, schema and seed | Done |
 | 3 Sign-in and users API | Done |
 | 4 Tickets API | Done |
-| 5 Comments, activity and statistics API | In progress |
+| 5 Comments, activity and statistics API | Done, review running |
 | 6 First screens | Not started |
 | Checkpoint 2 | Not started |
 | 7 Ticket page and forms | Not started |
@@ -32,6 +32,11 @@ Checks run and results:
 Problems found and fixed:
 Not verified:
 ```
+
+### Stage 5: Comments, activity and statistics API (2026-12-30)
+Done: comments, activity and statistics endpoints; seed bumps `updatedAt` for comments.
+Checks run and results: lint, typecheck, test, build, format check pass.
+Not verified: comments and activity against Compose (integration tests only).
 
 ### Stage 4: Tickets API (2026-12-30)
 Done: ticket endpoints, transitions, permissions, activity in the same transaction, common error format for every error.

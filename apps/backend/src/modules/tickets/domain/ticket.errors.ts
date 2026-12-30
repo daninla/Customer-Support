@@ -41,6 +41,14 @@ export class TicketChangedMeanwhileError extends DomainError {
   }
 }
 
+export class TicketResolvedError extends DomainError {
+  readonly code = 'TICKET_RESOLVED';
+
+  constructor() {
+    super('A resolved ticket does not accept comments. Reopen it first.');
+  }
+}
+
 export class AssigneeIsNotAgentError extends DomainError {
   readonly code = 'ASSIGNEE_IS_NOT_AGENT';
 

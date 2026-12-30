@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { ListTicketsQuery } from '@support-desk/shared';
 import type { CurrentUser } from '../../../common/domain/current-user.js';
+import { lockTicketRow } from '../../../database/lock-ticket-row.js';
+import { onlyTicketsVisibleTo } from '../../../database/only-tickets-visible-to.js';
 import { PrismaService } from '../../../database/prisma.service.js';
 import { Prisma } from '../../../generated/client.js';
 import { describeDetailsChange, type NewActivityEntry } from '../domain/ticket-activity.js';
-import { getTicketVisibility } from '../domain/ticket-permissions.js';
 import { TicketChangedMeanwhileError, TicketNotFoundError } from '../domain/ticket.errors.js';
 import type {
   NewTicket,
@@ -28,11 +29,6 @@ const TICKET_FIELDS = {
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.TicketSelect;
-
-function onlyTicketsVisibleTo(user: CurrentUser): Prisma.TicketWhereInput {
-  const visibility = getTicketVisibility(user);
-  return visibility.scope === 'ALL_TICKETS' ? {} : { assigneeId: visibility.assigneeId };
-}
 
 // Prisma passes these on to `LIKE` as wildcards, but the user means the characters themselves.
 function escapeLikeWildcards(searchText: string): string {
@@ -169,7 +165,7 @@ export class PrismaTicketRepository implements TicketRepository {
     change: (transaction: Prisma.TransactionClient, lockedTicket: Ticket) => Promise<Result>,
   ): Promise<Result> {
     return this.prisma.$transaction(async (transaction) => {
-      await transaction.$queryRaw`SELECT "id" FROM "Ticket" WHERE "id" = ${ticketId}::uuid FOR UPDATE`;
+      await lockTicketRow(transaction, ticketId);
       // Read after the lock, so that these values cannot be out of date.
       const lockedTicket = await transaction.ticket.findFirst({
         where: { AND: [{ id: ticketId }, onlyTicketsVisibleTo(user)] },
